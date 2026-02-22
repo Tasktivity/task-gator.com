@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-9YBMSKWESE"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-9YBMSKWESE');
+    </script>
+    <title>Privacy Policy - TaskGator Canvas Assignment Manager</title>
+    <meta name="description" content="TaskGator's Privacy Policy explains how we protect your Canvas LMS data, ensure secure handling of educational information, and comply with student privacy laws.">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://www.task-gator.com/privacy-policy.html">
+    <link rel="icon" type="image/png" href="./taskgator-favicon.png">
+    <link rel="shortcut icon" type="image/png" href="./taskgator-favicon.png">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header */
+        header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+            gap: 20px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #2d5a27;
+            text-decoration: none;
+        }
+
+        .logo-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3);
+            border: 3px solid #2E7D32;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #FFD700;
+        }
+
+        .logo-icon img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .back-home {
+            background: linear-gradient(135deg, #4CAF50 0%, #2E7D32 100%);
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 25px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 3px 12px rgba(76, 175, 80, 0.25);
+            position: relative;
+            overflow: hidden;
+            text-transform: none;
+            letter-spacing: 0.3px;
+            white-space: nowrap;
+            flex-shrink: 0;
+            min-width: auto;
+        }
+
+        .back-home::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .back-home:hover::before {
+            left: 100%;
+        }
+
+        .back-home:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 30px rgba(76, 175, 80, 0.4);
+            background: linear-gradient(135deg, #45a049 0%, #2d5a27 100%);
+        }
+
+        .back-home:active {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3);
+        }
+
+        /* Mobile optimizations */
+        @media (max-width: 768px) {
+            nav {
+                padding: 0.75rem 0;
+                gap: 15px;
+            }
+            
+            .logo {
+                font-size: 1.5rem;
+                gap: 12px;
+            }
+            
+            .logo-icon {
+                width: 40px;
+                height: 40px;
+            }
+            
+            .back-home {
+                padding: 8px 16px;
+                font-size: 13px;
+                gap: 4px;
+                border-radius: 20px;
+            }
+            
+            .container {
+                padding: 0 15px;
+            }
+        }
+
+        /* Main Content */
+        .main-content {
+            background: white;
+            margin: 2rem 0;
+            padding: 3rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .page-title {
+            font-size: 2.5rem;
+            color: #2d5a27;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .last-updated {
+            text-align: center;
+            color: #666;
+            font-style: italic;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #FFD700;
+        }
+
+        .section {
+            margin-bottom: 2.5rem;
+        }
+
+        .section h2 {
+            color: #2d5a27;
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid #FFD700;
+        }
+
+        .section h3 {
+            color: #4CAF50;
+            font-size: 1.2rem;
+            margin-bottom: 0.8rem;
+            margin-top: 1.5rem;
+        }
+
+        .section p {
+            margin-bottom: 1rem;
+            text-align: justify;
+        }
+
+        .section ul {
+            margin-left: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        .section li {
+            margin-bottom: 0.5rem;
+        }
+
+        .contact-info {
+            background: #FFF9C4;
+            padding: 1.5rem;
+            border-radius: 10px;
+            border: 2px solid #FFD700;
+            margin-top: 1rem;
+        }
+
+        .contact-info h4 {
+            color: #2d5a27;
+            margin-bottom: 0.5rem;
+        }
+
+        .highlight {
+            background: #FFF9C4;
+            padding: 1rem;
+            border-left: 4px solid #FFD700;
+            border-radius: 5px;
+            margin: 1rem 0;
+        }
+
+        /* Footer */
+        footer {
+            background: #2d5a27;
+            color: white;
+            padding: 2rem 0;
+            text-align: center;
+        }
+
+        footer a {
+            color: #FFD700;
+            text-decoration: none;
+        }
+
+        footer a:hover {
+            text-decoration: underline;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .main-content {
+                padding: 1.5rem;
+                margin: 1rem 0;
+            }
+
+            .page-title {
+                font-size: 2rem;
+            }
+
+            .container {
+                padding: 0 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav class="container">
+            <a href="https://www.task-gator.com" class="logo">
+                <div class="logo-icon">
+                    <img src="./taskgator-logo.png" alt="TaskGator Logo" style="width: 100%; height: 100%; border-radius: 8px;">
+                </div>
+                <span>TaskGator</span>
+            </a>
+            <a href="https://www.task-gator.com" class="back-home">← Back to Home</a>
+        </nav>
+    </header>
+
+    <main class="container">
+        <div class="main-content">
+            <h1 class="page-title">Privacy Policy</h1>
+            <div class="last-updated">Last Updated: February 22, 2026 (v3.0.0)</div>
+
+            <div class="section">
+                <p>Welcome to TaskGator. We are committed to protecting your privacy and handling your data in an open and transparent manner. This Privacy Policy outlines how TaskGator LLC ("we," "us," or "our") collects, uses, secures, and shares information from users of our TaskGator Chrome browser extension (the "App" or "Extension").</p>
+
+                <p>This policy is designed to help you understand your rights and our obligations regarding your personal information. By creating an account and using the Extension, you agree to the collection and use of information in accordance with this policy.</p>
+            </div>
+
+            <div class="section">
+                <h2>1. Business Information</h2>
+                <div class="contact-info">
+                    <p><strong>App Name:</strong> TaskGator</p>
+                    <p><strong>Legal Business Name:</strong> TaskGator LLC</p>
+                    <p><strong>Legal Structure:</strong> Limited Liability Company (LLC)</p>
+                    <p><strong>Physical Address:</strong> 30 N Gould St Ste N, Sheridan, Sheridan, WY 82801 US</p>
+                    <p><strong>Contact Email:</strong> Support@Task-Gator.com</p>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>2. Information We Collect</h2>
+                <p>We collect information to provide and improve our service to you. This information is collected in two ways: data imported from your Canvas account and data you provide to us directly.</p>
+
+                <h3>A. Data Collected from Your Canvas Account:</h3>
+                <p>When you connect your Canvas account to TaskGator, the Extension accesses the following information through your browser's existing Canvas session:</p>
+                <ul>
+                    <li><strong>Course Information:</strong> Course names and course IDs.</li>
+                    <li><strong>Assignment Details:</strong> Assignment descriptions, due dates, points, and grades.</li>
+                    <li><strong>Discussion Boards:</strong> Discussion board requirements and your post counts.</li>
+                    <li><strong>Instructor Feedback:</strong> Comments left by instructors on your assignments.</li>
+                    <li><strong>User Profile:</strong> Your Canvas profile information, including your name, email address, and avatar URL.</li>
+                    <li><strong>Enrollment Data:</strong> Your course enrollment status and overall course grades.</li>
+                    <li><strong>Course Materials:</strong> Instructional content such as syllabi, rubrics, course pages, announcements, and file attachments (PDFs, documents, images) created by professors and institutions. This content is used to power AI features described in Section 4.</li>
+                </ul>
+
+                <h3>B. Data Collected Directly from You:</h3>
+                <p>We also collect information you provide directly when you create and use your TaskGator account:</p>
+                <ul>
+                    <li><strong>Account Information:</strong> Your email address, which is used for account creation and authentication via Supabase.</li>
+                    <li><strong>User Preferences:</strong> Settings such as theme choices and the specific courses you choose to sync.</li>
+                    <li><strong>Application Data:</strong> Manual flags you set on assignments (e.g., for follow-up or to hide them).</li>
+                </ul>
+
+                <h3>C. Third-Party Services:</h3>
+                <p>The TaskGator Chrome extension does not use third-party advertising, ad tracking, or behavioral analytics services. Usage analytics within the extension (session duration, feature adoption) are collected through our own Supabase backend — no third-party analytics SDKs are used in the extension. The TaskGator website uses Google Analytics as described in Section 5. See Section 4.2 for details on data shared with OpenAI for AI processing.</p>
+
+                <h3>D. Additional Data Types Collected:</h3>
+                <p>For transparency about all data collection, we also collect the following information:</p>
+                <ul>
+                    <li><strong>User Identifiers:</strong> We collect and store unique user identifiers including your Supabase account ID and Canvas user ID for authentication and data synchronization.</li>
+                    <li><strong>Usage Data:</strong> We collect information about extension sessions (start, end, duration), feature usage events, and sync activity. This data includes your browser platform and extension version. No student names, grades, or assignment content is included in usage data.</li>
+                    <li><strong>Customer Support Communications:</strong> When you contact our support team at Support@Task-Gator.com, we retain email communications to provide assistance, resolve issues, and improve our support services.</li>
+                    <li><strong>User-Generated Preferences:</strong> We store your manual assignment flags (such as hiding assignments or marking them for follow-up), course selections, theme choices, and extension settings to personalize your experience and maintain consistency across browser sessions.</li>
+                    <li><strong>Diagnostic Data:</strong> We do not automatically collect crash reports, performance metrics, or loading times. If you contact our support team at Support@Task-Gator.com, we may request device information and extension version to assist with troubleshooting.</li>
+                </ul>
+
+                <h3>E. Chrome Extension Data Access:</h3>
+                <p>The TaskGator Chrome browser extension accesses your Canvas data as follows:</p>
+                <ul>
+                    <li><strong>Session-Based Authentication:</strong> The extension uses your browser's existing Canvas LMS session cookies to access your Canvas data. It does <strong>not</strong> collect, store, or transmit your Canvas password or other Canvas credentials.</li>
+                    <li><strong>Content Script Relay:</strong> The extension injects a content script into Canvas pages (*.instructure.com) that relays API requests using your browser's authenticated session. This is necessary because Canvas LMS is deployed on institution-specific subdomains (e.g., university.instructure.com).</li>
+                    <li><strong>Canvas Credential Storage:</strong> The extension does not store Canvas passwords, API tokens, or other Canvas authentication credentials. It accesses Canvas data through your browser's active session cookies.</li>
+                    <li><strong>TaskGator Account Session:</strong> Your TaskGator account session (Supabase authentication token) is stored in Chrome's OS-encrypted extension storage (<code>chrome.storage.local</code>) to maintain your login between browser sessions. This token is cleared when you sign out of TaskGator.</li>
+                    <li><strong>Encrypted Local Storage:</strong> Canvas data accessed through the extension is stored <strong>locally within your browser</strong> in an AES-256 encrypted database (IndexedDB). This data never leaves your device or is sent to external servers, except for the specific AI processing flows described in Section 4. The encryption key is derived per-user and stored in Chrome's OS-encrypted extension storage. When you sign out of TaskGator or uninstall the extension, all locally stored data is deleted.</li>
+                    <li><strong>Background Data Refresh:</strong> The extension periodically checks Canvas for updated grades and assignment changes (approximately every 2 minutes) while your browser is open. This polling uses your existing Canvas session and occurs only when you have an active Canvas tab. No data from these background checks is sent to external servers.</li>
+                </ul>
+            </div>
+
+            <div class="section">
+                <h2>2.1. Data Linked to Your Identity</h2>
+                <div class="highlight">
+                    <p><strong>Important:</strong> All data collected by TaskGator is linked to your identity through your account or personal details. This linkage is necessary for:</p>
+                    <ul>
+                        <li>Providing personalized educational features and assignment management</li>
+                        <li>Maintaining your preferences and account settings across browser sessions</li>
+                        <li>Managing your account preferences</li>
+                        <li>Providing customer support and troubleshooting assistance</li>
+                        <li>Ensuring data security and preventing unauthorized access</li>
+                    </ul>
+                    <p>We do not strip identifying information from collected data, as this would prevent core functionality. Your privacy is protected through encryption, secure storage, and limited data sharing as outlined in this policy.</p>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>3. How We Use Your Data</h2>
+                <p>We use the data we collect for specific purposes aimed at enhancing your educational experience:</p>
+                <ul>
+                    <li><strong>To Provide Core Functionality:</strong> To display a consolidated, cross-course list of your assignments, grades, and instructor comments.</li>
+                    <li><strong>To Power AI Features:</strong> To parse assignment and discussion board requirements to identify key tasks, and to answer your questions about course content using the AI Assistant.</li>
+                    <li><strong>To Personalize Your Experience:</strong> To track your assignment completion status, manage assignment priorities with intelligent badges, and maintain your settings across browser sessions.</li>
+                    <li><strong>For Performance:</strong> To cache course data securely in your browser's encrypted local database for faster performance.</li>
+                </ul>
+
+                <div class="highlight">
+                    <p><strong>Educational Data:</strong> TaskGator is a student-initiated tool that accesses course materials through your browser's authenticated Canvas session. TaskGator is not affiliated with or authorized by your educational institution. We process only instructor-published course materials (syllabi, assignments, announcements) — not individual student grades, submissions, or records from other students. Student data is never sold, used for advertising, or shared for purposes unrelated to the Extension's educational functionality.</p>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>4. AI Features and Data Processing</h2>
+                <p>TaskGator uses artificial intelligence to enhance its features. AI processing occurs through distinct modes, each with different privacy characteristics:</p>
+
+                <h3>4.A. Cloud AI Processing — AI Assistant Chat</h3>
+                <p>The AI Assistant feature allows you to ask questions about your course content (e.g., "When is my next exam?" or "What are the requirements for the final project?"). This feature uses cloud processing:</p>
+                <ul>
+                    <li><strong>Data Sent:</strong> Your question and relevant course content chunks (assignment descriptions, syllabus text, discussion board content, and other instructional material from your synced courses). Personal data such as your name or email is not included in AI processing requests.</li>
+                    <li><strong>Where It's Sent:</strong> Your question is sent to a Supabase edge function hosted on AWS infrastructure, which forwards it to <strong>OpenAI's API</strong> (api.openai.com) for AI processing. OpenAI does not use API inputs for model training. See <a href="https://openai.com/enterprise-privacy/" style="color: #4CAF50;">OpenAI's API Data Usage Policy</a>.</li>
+                    <li><strong>Processing:</strong> Course content is processed ephemerally by OpenAI to generate a response to your question. All API calls are made with <code>store: false</code>, which prevents OpenAI from retaining your data beyond the immediate processing of each request. OpenAI does not use API inputs for model training.</li>
+                    <li><strong>Purpose:</strong> To answer student questions about their own course materials using AI-powered natural language understanding.</li>
+                </ul>
+                <p><strong>Conversation History:</strong> Your AI Assistant conversations (questions and responses) are stored in our Supabase database to support multi-turn conversations and conversation history. You can delete individual conversations or all conversation history at any time through the extension. Deleted conversations are removed from your view immediately and permanently deleted within 30 days. Conversations with no activity for 6 months are automatically removed.</p>
+
+                <h3>4.B. Cloud AI Processing — Image and Document Analysis</h3>
+                <p>When Canvas course materials contain images (e.g., scanned handouts, image-based assignment instructions) or scanned PDF pages that cannot be parsed locally, the extension sends image data to our cloud infrastructure for text extraction (OCR) and analysis. Specifically:</p>
+                <ul>
+                    <li><strong>Data Sent:</strong> Image content from Canvas course materials (assignment descriptions, syllabus images, scanned documents).</li>
+                    <li><strong>Where It's Sent:</strong> Supabase edge functions hosted on AWS infrastructure, which forward data to <strong>OpenAI's API</strong> (api.openai.com) for processing. OpenAI does not use API inputs for model training. See <a href="https://openai.com/enterprise-privacy/" style="color: #4CAF50;">OpenAI's API Data Usage Policy</a>.</li>
+                    <li><strong>Processing:</strong> Image data is processed ephemerally by OpenAI for text extraction. All API calls are made with <code>store: false</code>, preventing retention beyond immediate processing. OpenAI does not use this data for model training.</li>
+                    <li><strong>Purpose:</strong> To extract readable text from images and scanned documents that cannot be parsed using on-device methods.</li>
+                </ul>
+
+                <h3>4.C. Course Content Storage for AI Features</h3>
+                <div class="highlight">
+                    <p><strong>How It Works:</strong> To power the AI Assistant's ability to answer questions about your courses, instructional content from your synced courses (syllabi, assignment descriptions, rubrics, course pages, announcements, and other professor-created materials) is extracted, split into text chunks, and stored in our Supabase database along with vector embeddings for semantic search.</p>
+                    <p>This content is <strong>course-wide instructional material created by professors and institutions</strong> — it does not include individual student submissions, grades, or personal academic records. Stored content is updated during each course sync. Content for courses you deselect is no longer updated and is automatically removed after 6 months of inactivity. All content is immediately deleted when you delete your account.</p>
+                    <p><strong>Data Handling and Training:</strong> Your data is not used to train AI models. Vector embeddings are generated by sending course content to <strong>OpenAI's Embeddings API</strong>. OpenAI does not use API inputs for model training. See <a href="https://openai.com/enterprise-privacy/" style="color: #4CAF50;">OpenAI's API Data Usage Policy</a>.</p>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>4.1. Chrome Extension Permissions</h2>
+                <p>The extension requires the following browser permissions, each serving a specific purpose:</p>
+                <ul>
+                    <li><strong>sidePanel:</strong> Displays TaskGator as a Chrome side panel alongside Canvas pages.</li>
+                    <li><strong>tabs:</strong> Detects which browser tab contains your active Canvas session to sync data correctly.</li>
+                    <li><strong>storage:</strong> Persists extension state (such as Canvas connection status and your TaskGator account session) within Chrome's OS-encrypted extension storage.</li>
+                    <li><strong>alarms:</strong> Enables periodic background refresh of assignment data (approximately every 2 minutes) to keep information current.</li>
+                    <li><strong>scripting:</strong> Re-injects the content script when the extension updates, ensuring uninterrupted service.</li>
+                    <li><strong>Host Permission — *.instructure.com:</strong> Required because Canvas LMS uses institution-specific subdomains. There is no single Canvas domain; each school has its own (e.g., university.instructure.com).</li>
+                    <li><strong>Host Permission — *.inscloudgate.net and *.canvas-user-content.com:</strong> These are Canvas's file delivery CDN domains, used when downloading course materials such as PDFs and assignment attachments.</li>
+                    <li><strong>Host Permission — oiffmuqaxcbrmqilvfrs.supabase.co:</strong> Our backend server for user account services, AI Assistant chat processing, AI image text extraction, and course content storage.</li>
+                </ul>
+            </div>
+
+            <div class="section">
+                <h2>4.2. Data Sharing</h2>
+                <p>TaskGator does <strong>not</strong> sell user data and does <strong>not</strong> use data for advertising purposes. We share data only with the following service providers, solely to deliver the Extension's functionality:</p>
+                <ul>
+                    <li><strong>Supabase (AWS infrastructure):</strong> Cloud database and edge functions for user accounts, data synchronization, course content storage, AI Assistant chat processing, and AI image text extraction.</li>
+                    <li><strong>OpenAI (via Supabase edge functions):</strong> All AI features — including the AI Assistant, assignment parsing, image text extraction, and content embedding — are processed by OpenAI's API. Our Supabase edge functions forward requests to api.openai.com. We configure all API calls with <code>store: false</code>, which prevents OpenAI from retaining your data beyond the immediate processing of each request. OpenAI does not use API inputs for model training. See <a href="https://openai.com/enterprise-privacy/" style="color: #4CAF50;">OpenAI's API Data Usage Policy</a>.</li>
+                </ul>
+                <p>We may change or add AI processing providers in the future. If we do, the updated provider(s) will be disclosed in this Privacy Policy before the change takes effect, and all providers will be held to equivalent or stronger data protection standards (no training on user data, no retention beyond immediate processing).</p>
+                <p>Canvas data accessed via the extension is stored locally in an AES-256 encrypted database within your browser. It is not sent to external servers except for the specific AI processing flows described in Sections 4.A, 4.B, and 4.C above.</p>
+            </div>
+
+            <div class="section">
+                <h2>5. Data Storage and Security</h2>
+                <p>We take the security of your data seriously and have implemented robust measures to protect it.</p>
+
+                <h3>Storage Locations:</h3>
+                <ul>
+                    <li><strong>In Your Browser:</strong> Course data is cached in an AES-256 encrypted local database (IndexedDB) within your browser for performance. The encryption key is derived per-user and stored in Chrome's OS-encrypted extension storage.</li>
+                    <li><strong>On Our Servers:</strong> Your user profile, account settings, AI Assistant conversation history, course content chunks (for AI features), and usage analytics are stored on secure cloud servers provided by Supabase (using AWS infrastructure), located in the United States.</li>
+                </ul>
+
+                <h3>Security Measures:</h3>
+                <ul>
+                    <li><strong>Encryption in Transit:</strong> All communication between the Extension and our servers is encrypted using HTTPS/TLS.</li>
+                    <li><strong>Encryption at Rest:</strong> Local data is encrypted using AES-256 with per-user encryption keys. Your TaskGator session token is stored in Chrome's OS-encrypted extension storage.</li>
+                    <li><strong>Access Controls:</strong> We use Row Level Security (RLS) in our database to ensure that users can only access their own data.</li>
+                    <li><strong>Secure Authentication:</strong> The extension accesses your Canvas data through your browser's existing authenticated session (session cookies). No additional Canvas credentials are required or stored. Your TaskGator account is authenticated via Supabase, with session tokens stored in Chrome's OS-encrypted extension storage.</li>
+                    <li><strong>Input Validation:</strong> We perform validation on inputs to protect against injection attacks and other security threats.</li>
+                </ul>
+
+                <h3>Usage Analytics:</h3>
+                <p>Session and feature usage events are stored in our Supabase database. Analytics records include only aggregate behavioral data (session duration, feature usage counts, browser platform) and do not contain educational content or student records.</p>
+
+                <h3>Website Analytics and Cookies:</h3>
+                <p>The TaskGator website (task-gator.com) uses Google Analytics to understand how visitors interact with the website. Google Analytics uses cookies to collect anonymous usage data such as pages visited, time on site, and referring sources. This data is used solely to improve the website experience and is not linked to your TaskGator account or educational data. You can learn more about Google's data practices at <a href="https://policies.google.com/privacy" style="color: #4CAF50;">Google's Privacy Policy</a> and opt out of Google Analytics tracking by installing the <a href="https://tools.google.com/dlpage/gaoptout" style="color: #4CAF50;">Google Analytics Opt-out Browser Add-on</a>.</p>
+                <p>The TaskGator Chrome extension itself does not use Google Analytics or any third-party analytics services.</p>
+            </div>
+
+            <div class="section">
+                <h2>6. Data Retention and Deletion</h2>
+                <p>We retain your data only for as long as necessary to provide our service.</p>
+
+                <h3>Retention Periods:</h3>
+                <ul>
+                    <li><strong>User Account Data:</strong> Retained until you request account deletion.</li>
+                    <li><strong>Course Content Chunks and Embeddings (Server):</strong> Updated during each course sync. Content for deselected courses is automatically removed after 6 months of inactivity. All content is immediately deleted when you delete your account.</li>
+                    <li><strong>AI Assistant Conversations (Server):</strong> Retained until you delete them or until 6 months of inactivity, whichever comes first. Inactive conversations are automatically removed. Manually deleted conversations are removed from your view immediately and permanently deleted within 30 days.</li>
+                    <li><strong>Cached Data (Local):</strong> Canvas data cached in the extension's encrypted local database is re-fetched from Canvas when older than 1 hour. All cached data is cleared when you sign out or uninstall the extension.</li>
+                    <li><strong>Parsed Content Cache (Local):</strong> Locally cached assignment parsing data is automatically pruned after 180 days.</li>
+                </ul>
+
+                <h3>Your Right to Deletion:</h3>
+                <ul>
+                    <li><strong>Requesting Deletion:</strong> You may request the permanent deletion of your entire account and all associated data from our servers by visiting our <a href="./delete-account.html" style="color: #4CAF50; font-weight: bold;">Account Deletion Request page</a> or by emailing us at Support@Task-Gator.com.</li>
+                    <li><strong>Uninstalling the Extension:</strong> Removing the TaskGator extension from Chrome will delete all locally stored data (encrypted IndexedDB and extension storage) but will not delete your data from our servers.</li>
+                    <li><strong>Signing Out:</strong> Signing out of TaskGator will immediately clear all locally cached data and authentication tokens from your browser.</li>
+                </ul>
+            </div>
+
+            <div class="section">
+                <h2>7. Children's Privacy and Age Requirement</h2>
+                <p>TaskGator is intended for users who are 13 years of age or older. We do not knowingly collect personal information from children under the age of 13 in compliance with the U.S. Children's Online Privacy Protection Act (COPPA).</p>
+
+                <div class="highlight">
+                    <p><strong>Age Self-Certification:</strong> During account setup, all users are required to confirm that they are 13 years of age or older before they can use TaskGator. By checking the age certification checkbox, you represent that you meet this age requirement.</p>
+
+                    <p><strong>Student-Initiated Access:</strong> TaskGator is a student-initiated tool — it is not provided or managed by your educational institution. Your institution may not be aware that you are using TaskGator. TaskGator is not a "school official" under FERPA and does not have a data processing agreement with your institution.</p>
+
+                    <p><strong>Parental Rights:</strong> If you are a parent or guardian and believe your child under 13 is using TaskGator, please contact us at Support@Task-Gator.com. We will promptly delete their account and all associated data.</p>
+
+                    <p><strong>Institutional Administrators:</strong> If you are a Canvas administrator with questions about TaskGator's data practices, please contact us at Support@Task-Gator.com.</p>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>8. Changes to This Privacy Policy</h2>
+                <p>We may update our Privacy Policy from time to time. We will notify you of any changes by posting the new Privacy Policy on this page and updating the "Last Updated" date. We encourage you to review this Privacy Policy periodically for any changes.</p>
+            </div>
+
+            <div class="section">
+                <h2>9. Pilot Program Addendum</h2>
+                <p><strong>Effective for Cohort 1 pilot participants (February–March 2026).</strong> This addendum supplements the Privacy Policy above and applies to users participating in the TaskGator pilot program.</p>
+
+                <h3>Enhanced Usage Analytics During Pilot</h3>
+                <p>During the pilot period, we collect additional usage data beyond standard product analytics to evaluate product performance and inform development decisions. This enhanced data collection includes:</p>
+                <ul>
+                    <li><strong>Onboarding funnel events:</strong> Timestamps for each step of account setup (account creation, Canvas connection, course selection, first content sync, first AI query) to measure activation rates and identify friction points.</li>
+                    <li><strong>AI query metadata:</strong> Per-query metrics including response latency, token usage, cost, success/failure status, error types, and whether the AI could answer the question from available course materials. Query content (your actual questions) is stored as part of conversation history; the metadata described here tracks performance, not content.</li>
+                    <li><strong>Message-level feedback:</strong> Thumbs up/down ratings and optional freeform comments you provide on AI responses, used to measure response quality and identify areas for improvement.</li>
+                    <li><strong>Cache efficiency metrics:</strong> Ratios of cached vs. uncached AI processing to optimize cost and performance.</li>
+                    <li><strong>Error and recovery tracking:</strong> Categorized error events and whether errors were resolved by retry, to improve reliability.</li>
+                </ul>
+                <p>All pilot analytics data is linked to your user account for analysis purposes. No educational content (assignment text, syllabus content, grades) is included in analytics data — only operational metadata as described above.</p>
+
+                <h3>End-of-Pilot Survey</h3>
+                <p>At the conclusion of the pilot, you may be invited to complete a short satisfaction survey (via Google Forms or a similar tool). Survey participation is voluntary. Survey responses are used solely for product improvement and are not shared with third parties.</p>
+
+                <h3>Pilot Duration and Data Retention</h3>
+                <p>The pilot program is time-limited. Upon conclusion of the pilot, your account and data will continue to be governed by this Privacy Policy, including the standard 6-month data retention and automated cleanup described in Section 6. If the product is discontinued after the pilot, all user data will be deleted within 30 days of discontinuation and affected users will be notified.</p>
+
+                <h3>Right to Withdraw</h3>
+                <p>You may withdraw from the pilot at any time by uninstalling the TaskGator extension and requesting account deletion via our <a href="./delete-account.html" style="color: #4CAF50; font-weight: bold;">Account Deletion Request page</a> or by emailing Support@Task-Gator.com. Upon account deletion, all your data — including pilot analytics data — will be permanently removed in accordance with Section 6.</p>
+            </div>
+
+            <div class="section">
+                <h2>10. Contact Us</h2>
+                <p>If you have any questions about this Privacy Policy, please contact us:</p>
+
+                <div class="contact-info">
+                    <h4>TaskGator LLC</h4>
+                    <p>30 N Gould St Ste N<br>
+                    Sheridan, Sheridan, WY 82801 US</p>
+                    <p><strong>Email:</strong> <a href="mailto:Support@Task-Gator.com">Support@Task-Gator.com</a></p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2025–2026 TaskGator LLC. All rights reserved. | 
+            <a href="./privacy-policy.html">Privacy Policy</a> | 
+            <a href="./terms-of-service.html">Terms of Service</a></p>
+        </div>
+    </footer>
+
+    <script>
+        // Smooth scrolling for navigation
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-9YBMSKWESE"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-9YBMSKWESE');
+    </script>
+    <title>Terms of Service - TaskGator Canvas Assignment Manager</title>
+    <meta name="description" content="TaskGator Terms of Service for Canvas LMS assignment management Chrome extension. Free to use. Legal terms for students.">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://www.task-gator.com/terms-of-service.html">
+    <link rel="icon" type="image/png" href="./taskgator-favicon.png">
+    <link rel="shortcut icon" type="image/png" href="./taskgator-favicon.png">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header */
+        header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+            gap: 20px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #2d5a27;
+            text-decoration: none;
+        }
+
+        .logo-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3);
+            border: 3px solid #2E7D32;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #FFD700;
+        }
+
+            .logo-icon img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+            }
+
+        .back-home {
+            background: linear-gradient(135deg, #4CAF50 0%, #2E7D32 100%);
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 25px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 3px 12px rgba(76, 175, 80, 0.25);
+            position: relative;
+            overflow: hidden;
+            text-transform: none;
+            letter-spacing: 0.3px;
+            white-space: nowrap;
+            flex-shrink: 0;
+            min-width: auto;
+        }
+
+            .back-home::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: -100%;
+                width: 100%;
+                height: 100%;
+                background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+                transition: left 0.5s;
+            }
+
+            .back-home:hover::before {
+                left: 100%;
+            }
+
+            .back-home:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 8px 30px rgba(76, 175, 80, 0.4);
+                background: linear-gradient(135deg, #45a049 0%, #2d5a27 100%);
+            }
+
+            .back-home:active {
+                transform: translateY(-1px);
+                box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3);
+            }
+
+        /* Mobile optimizations */
+        @media (max-width: 768px) {
+            nav {
+                padding: 0.75rem 0;
+                gap: 15px;
+            }
+
+            .logo {
+                font-size: 1.5rem;
+                gap: 12px;
+            }
+
+            .logo-icon {
+                width: 40px;
+                height: 40px;
+            }
+
+            .back-home {
+                padding: 8px 16px;
+                font-size: 13px;
+                gap: 4px;
+                border-radius: 20px;
+            }
+
+            .container {
+                padding: 0 15px;
+            }
+        }
+
+        /* Main Content */
+        .main-content {
+            background: white;
+            margin: 2rem 0;
+            padding: 3rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .page-title {
+            font-size: 2.5rem;
+            color: #2d5a27;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .last-updated {
+            text-align: center;
+            color: #666;
+            font-style: italic;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #FFD700;
+        }
+
+        .section {
+            margin-bottom: 2.5rem;
+        }
+
+            .section h2 {
+                color: #2d5a27;
+                font-size: 1.5rem;
+                margin-bottom: 1rem;
+                padding-bottom: 0.5rem;
+                border-bottom: 1px solid #FFD700;
+            }
+
+            .section h3 {
+                color: #4CAF50;
+                font-size: 1.2rem;
+                margin-bottom: 0.8rem;
+                margin-top: 1.5rem;
+            }
+
+            .section p {
+                margin-bottom: 1rem;
+                text-align: justify;
+            }
+
+            .section ul {
+                margin-left: 2rem;
+                margin-bottom: 1rem;
+            }
+
+            .section li {
+                margin-bottom: 0.5rem;
+            }
+
+        .pricing-table {
+            background: #FFF9C4;
+            padding: 1.5rem;
+            border-radius: 10px;
+            border: 2px solid #FFD700;
+            margin: 1rem 0;
+        }
+
+            .pricing-table h4 {
+                color: #2d5a27;
+                margin-bottom: 0.5rem;
+            }
+
+        .pricing-item {
+            margin: 0.5rem 0;
+            padding: 0.5rem;
+            background: white;
+            border-radius: 5px;
+            border-left: 4px solid #4CAF50;
+        }
+
+        .contact-info {
+            background: #FFF9C4;
+            padding: 1.5rem;
+            border-radius: 10px;
+            border: 2px solid #FFD700;
+            margin-top: 1rem;
+        }
+
+            .contact-info h4 {
+                color: #2d5a27;
+                margin-bottom: 0.5rem;
+            }
+
+        .highlight {
+            background: #FFF9C4;
+            padding: 1rem;
+            border-left: 4px solid #FFD700;
+            border-radius: 5px;
+            margin: 1rem 0;
+        }
+
+        .warning {
+            background: #FFEBEE;
+            padding: 1rem;
+            border-left: 4px solid #F44336;
+            border-radius: 5px;
+            margin: 1rem 0;
+        }
+
+        /* Footer */
+        footer {
+            background: #2d5a27;
+            color: white;
+            padding: 2rem 0;
+            text-align: center;
+        }
+
+            footer a {
+                color: #FFD700;
+                text-decoration: none;
+            }
+
+                footer a:hover {
+                    text-decoration: underline;
+                }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .main-content {
+                padding: 1.5rem;
+                margin: 1rem 0;
+            }
+
+            .page-title {
+                font-size: 2rem;
+            }
+
+            .container {
+                padding: 0 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav class="container">
+            <a href="https://www.task-gator.com" class="logo">
+                <div class="logo-icon">
+                    <img src="./taskgator-logo.png" alt="TaskGator Logo" style="width: 100%; height: 100%; border-radius: 8px;">
+                </div>
+                <span>TaskGator</span>
+            </a>
+            <a href="https://www.task-gator.com" class="back-home">← Back to Home</a>
+        </nav>
+    </header>
+
+    <main class="container">
+        <div class="main-content">
+            <h1 class="page-title">Terms of Service</h1>
+            <div class="last-updated">Last Updated: February 22, 2026 (v2.0.0)</div>
+
+            <div class="section">
+                <p>Please read these Terms of Service ("Terms") carefully before using the TaskGator Chrome extension (the "Service") operated by TaskGator LLC ("us", "we", or "our").</p>
+
+                <p>Your access to and use of the Service is conditioned on your acceptance of and compliance with these Terms. These Terms apply to all visitors, users, and others who access or use the Service. By accessing or using the Service, you agree to be bound by these Terms. If you disagree with any part of the terms, then you may not access the Service.</p>
+
+                <p>If you are using the Service on behalf of a college, university, or other organization that has a separate written agreement with TaskGator (an "Institutional Agreement"), then the terms of the Institutional Agreement will control and supersede any conflicting terms in these Terms of Service.</p>
+            </div>
+
+            <div class="section">
+                <h2>1. Service Description</h2>
+                <p>TaskGator is a Chrome browser extension designed to help students organize their academic life by connecting to their Canvas™ Learning Management System account. The Service runs as a Chrome side panel that consolidates assignments, grades, due dates, and instructor feedback, and provides an AI-powered assistant that answers questions about your course materials using natural language processing.</p>
+            </div>
+
+            <div class="section">
+                <h2>2. Pricing and Access</h2>
+                <p>TaskGator is currently offered as a free Chrome extension during the pilot period. We reserve the right to introduce paid features or subscription plans in the future. If we do, we will provide reasonable prior notice. Paying customers will retain access to their subscribed features at least until the end of their current subscription term. Free features may be modified, limited, or removed at our discretion with reasonable notice.</p>
+            </div>
+
+            <div class="section">
+                <h2>3. User Accounts</h2>
+                <p>To use the Service, you must create an account by providing an email address and authenticating through our system. You are responsible for safeguarding your account information and for any activities or actions that occur under your account. You agree to notify us immediately upon becoming aware of any breach of security or unauthorized use of your account.</p>
+            </div>
+
+            <div class="section">
+                <h2>4. Intellectual Property</h2>
+                <p>The Service and its original content, features, and functionality are and will remain the exclusive property of TaskGator LLC and its licensors. The Service is protected by copyright, trademark, and other laws of both the United States and foreign countries. Our trademarks and trade dress may not be used in connection with any product or service without the prior written consent of TaskGator LLC.</p>
+            </div>
+
+            <div class="section">
+                <h2>5. User-Generated Content</h2>
+                <p>While the current version of the Service is primarily for the consumption of Canvas data, future updates may allow you to create or upload content ("User Content"). Should this functionality be added:</p>
+
+                <div class="highlight">
+                    <p>You retain ownership of any intellectual property rights that you hold in your User Content. By posting User Content to the Service, you grant us a worldwide, non-exclusive, royalty-free license to use, host, store, reproduce, modify, and communicate such content for the sole purpose of operating, promoting, and improving the Service. You are solely responsible for the User Content you post.</p>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>6. Prohibited Conduct</h2>
+                <p>You agree not to use the Service to:</p>
+                <ul>
+                    <li>Violate any applicable local, state, national, or international law.</li>
+                    <li>Violate your institution's academic integrity or honor code policies, including submitting AI-generated content as your own work.</li>
+                    <li>Reverse-engineer, decompile, disassemble, or otherwise attempt to discover the source code of the App.</li>
+                    <li>Use any robot, spider, or other automatic device, process, or means to access the Service for any purpose, including monitoring or copying any of the material on the Service.</li>
+                    <li>Introduce any viruses, trojan horses, worms, or other material that is malicious or technologically harmful.</li>
+                    <li>Attempt to gain unauthorized access to, interfere with, damage, or disrupt any parts of the Service, the server on which the Service is stored, or any server, computer, or database connected to the Service.</li>
+                </ul>
+            </div>
+
+            <div class="section">
+                <h2>7. AI Features and Limitations</h2>
+
+                <h3>AI-Powered Responses</h3>
+                <p>TaskGator includes an AI-powered assistant that answers questions about your course materials. AI responses are generated by third-party artificial intelligence services (currently OpenAI) based on the course content synced from your Canvas account. You acknowledge and agree that:</p>
+                <ul>
+                    <li><strong>Accuracy is not guaranteed.</strong> AI responses may be incomplete, inaccurate, or misinterpret course materials. TaskGator is a study aid, not a substitute for reading your course materials directly or consulting your instructors.</li>
+                    <li><strong>You are responsible for verification.</strong> You should verify any information provided by the AI assistant against your actual course materials before relying on it for academic decisions (exam dates, assignment requirements, grading policies, etc.).</li>
+                    <li><strong>Third-party processing.</strong> Your questions and relevant course content are transmitted to OpenAI's API for processing. We configure all API calls to prevent OpenAI from retaining your data beyond immediate processing. See our <a href="./privacy-policy.html" style="color: #4CAF50;">Privacy Policy</a> for full details on data handling.</li>
+                    <li><strong>Processor changes.</strong> We may change or add AI processing providers in the future. Any changes will be reflected in our Privacy Policy.</li>
+                </ul>
+
+                <h3>Academic Integrity</h3>
+                <div class="warning">
+                    <p><strong>Important:</strong> TaskGator is designed to help you understand and navigate your course materials — not to complete academic work on your behalf. You agree not to:</p>
+                    <ul>
+                        <li>Submit AI-generated responses as your own work on assignments, exams, or other academic assessments</li>
+                        <li>Use TaskGator in violation of your institution's academic integrity or honor code policies</li>
+                        <li>Use TaskGator during exams or assessments where external tools are prohibited</li>
+                    </ul>
+                    <p>You are solely responsible for understanding and complying with your institution's academic integrity policies. TaskGator LLC is not liable for any academic consequences resulting from your use of the Service.</p>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>8. Pilot Program Terms</h2>
+                <p>If you are participating in a TaskGator pilot program, the following additional terms apply:</p>
+                <ul>
+                    <li><strong>Limited availability:</strong> The pilot is a time-limited evaluation period. Access may be restricted, modified, or discontinued at any time without prior notice.</li>
+                    <li><strong>Enhanced analytics:</strong> During the pilot, we collect additional usage analytics (detailed in our <a href="./privacy-policy.html" style="color: #4CAF50;">Privacy Policy</a>, Section 9) to evaluate product performance. By participating in the pilot, you consent to this enhanced data collection.</li>
+                    <li><strong>Feedback:</strong> You may be invited to provide feedback through in-app mechanisms (thumbs up/down ratings) and an end-of-pilot survey. Feedback participation is voluntary but encouraged.</li>
+                    <li><strong>No guarantee of continued access:</strong> Participation in the pilot does not guarantee future access to TaskGator or any specific features. The Service may change substantially between pilot and general availability.</li>
+                    <li><strong>Withdrawal:</strong> You may withdraw from the pilot at any time by uninstalling the extension and requesting account deletion.</li>
+                </ul>
+            </div>
+
+            <div class="section">
+                <h2>9. Service Availability and Quality</h2>
+
+                <h3>Our Commitment to Service</h3>
+                <p>TaskGator LLC is committed to providing a secure, reliable, and effective Service. To that end, we will use commercially reasonable efforts to:</p>
+                <ul>
+                    <li><strong>Maintain Security:</strong> Implement and maintain industry-standard administrative, physical, and technical safeguards to protect the security and confidentiality of the data you entrust to us.</li>
+                    <li><strong>Ensure Availability:</strong> Keep the Service operational and available to users. However, like all cloud-based services, the Service may be subject to temporary unavailability for scheduled maintenance, emergency repairs, or due to circumstances beyond our reasonable control (such as failures of telecommunications links or equipment).</li>
+                    <li><strong>Correct Errors:</strong> Address and correct critical errors or defects in the Service in a timely manner.</li>
+                </ul>
+
+                <h3>Disclaimer of Warranties</h3>
+                <p>While we are committed to the high standards described above, the reality of technology is that no service can be perfect. Therefore, please be aware of the following:</p>
+
+                <div class="warning">
+                    <p>Except for the express commitments to service quality stated above, the Service is provided on an "AS IS" and "AS AVAILABLE" basis, without warranties of any kind, whether express or implied.</p>
+                </div>
+
+                <p>This means that TaskGator LLC does not warrant that the results of using the Service will meet your specific, individual requirements or that the operation of the service will be entirely free of minor errors. Your use of the Service is at your own discretion and risk, and you are solely responsible for any decisions made based on its use.</p>
+            </div>
+
+            <div class="section">
+                <h2>10. Limitation of Liability</h2>
+                <div class="warning">
+                    <p><strong>Limitation Notice:</strong> In no event shall TaskGator LLC, nor its directors, employees, partners, agents, suppliers, or affiliates, be liable for any indirect, incidental, special, consequential, or punitive damages, including without limitation, loss of profits, data, use, goodwill, or other intangible losses, resulting from:</p>
+                    <ul>
+                        <li>Your access to or use of or inability to access or use the Service</li>
+                        <li>Any conduct or content of any third party on the Service</li>
+                        <li>Any content obtained from the Service</li>
+                        <li>Unauthorized access, use, or alteration of your transmissions or content</li>
+                    </ul>
+                    <p>This limitation applies whether based on warranty, contract, tort (including negligence), or any other legal theory, whether or not we have been informed of the possibility of such damage.</p>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>11. Governing Law and Dispute Resolution</h2>
+                <p>These Terms shall be governed and construed in accordance with the laws of the State of Wyoming, United States, without regard to its conflict of law provisions.</p>
+
+                <div class="highlight">
+                    <p><strong>Mandatory Arbitration of Disputes:</strong> We each agree that any dispute, claim, or controversy arising out of or relating to these Terms or the breach, termination, enforcement, interpretation, or validity thereof or the use of the Services (collectively, "Disputes") will be resolved solely by binding, individual arbitration and not in a class, representative, or consolidated action or proceeding.</p>
+
+                    <p>You and TaskGator LLC agree that the U.S. Federal Arbitration Act governs the interpretation and enforcement of these Terms, and that you and TaskGator LLC are each waiving the right to a trial by jury or to participate in a class action.</p>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>12. Termination</h2>
+                <p>We may terminate or suspend your account immediately, without prior notice or liability, for any reason whatsoever, including without limitation if you breach the Terms. Upon termination, your right to use the Service will immediately cease.</p>
+
+                <p>If you wish to terminate your account, you may do so by contacting us at the email address below.</p>
+            </div>
+
+            <div class="section">
+                <h2>13. Age Requirement</h2>
+                <p>You must be 13 years of age or older to use the Service. By creating an account and accepting these Terms, you represent that you meet this age requirement. If you are under 13, you may not use TaskGator. See our <a href="./privacy-policy.html" style="color: #4CAF50;">Privacy Policy</a> for details on our COPPA compliance practices.</p>
+            </div>
+
+            <div class="section">
+                <h2>14. Contact Us</h2>
+                <p>If you have any questions about these Terms, please contact us:</p>
+
+                <div class="contact-info">
+                    <h4>TaskGator LLC</h4>
+                    <p>
+                        30 N Gould St Ste N<br>
+                        Sheridan, Sheridan, WY 82801 US
+                    </p>
+                    <p><strong>Email:</strong> <a href="mailto:Support@Task-Gator.com">Support@Task-Gator.com</a></p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>
+                &copy; 2025–2026 TaskGator LLC. All rights reserved. |
+                <a href="./privacy-policy.html">Privacy Policy</a> |
+                <a href="./terms-of-service.html">Terms of Service</a>
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        // Smooth scrolling for navigation
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+    </script>
+</body>
+</html>

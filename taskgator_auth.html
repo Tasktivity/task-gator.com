@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-9YBMSKWESE"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-9YBMSKWESE');
+    </script>
+    <title>TaskGator - Authentication</title>
+    <link rel="icon" type="image/png" href="./taskgator-favicon.png">
+    <link rel="shortcut icon" type="image/png" href="./taskgator-favicon.png">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .auth-container {
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+            padding: 3rem;
+            width: 100%;
+            max-width: 450px;
+            position: relative;
+            animation: slideUp 0.6s ease-out;
+            border: 3px solid #FFD700;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .logo-section {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 15px;
+            font-size: 2rem;
+            font-weight: bold;
+            color: #2d5a27;
+            text-decoration: none;
+            margin-bottom: 1rem;
+        }
+
+        .logo-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(76, 175, 80, 0.3);
+            border: 3px solid #2E7D32;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #FFD700;
+        }
+
+        .logo-icon img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .mascot-image {
+            text-align: center;
+            margin: 2rem 0;
+        }
+
+        .auth-header h1 {
+            color: #2d5a27;
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+            text-align: center;
+        }
+
+        .auth-header p {
+            color: #666;
+            text-align: center;
+            margin-bottom: 2rem;
+            line-height: 1.5;
+        }
+
+        .auth-tabs {
+            display: flex;
+            background: #FFF9C4;
+            border-radius: 12px;
+            padding: 4px;
+            margin-bottom: 2rem;
+            border: 2px solid #FFD700;
+        }
+
+        .tab-button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            background: transparent;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: #666;
+        }
+
+        .tab-button.active {
+            background: #4CAF50;
+            color: white;
+            box-shadow: 0 2px 8px rgba(76, 175, 80, 0.3);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #FFD700;
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: #FFF9C4;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #4CAF50;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.1);
+        }
+
+        .submit-button {
+            width: 100%;
+            background: #4CAF50;
+            color: white;
+            padding: 15px;
+            border: 3px solid #2E7D32;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 1.5rem;
+        }
+
+        .submit-button:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(76, 175, 80, 0.3);
+            background: #45a049;
+        }
+
+        .submit-button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .back-link {
+            text-align: center;
+            margin-top: 2rem;
+        }
+
+        .back-link a {
+            color: #4CAF50;
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.3s ease;
+        }
+
+        .back-link a:hover {
+            color: #2E7D32;
+        }
+
+        .success-message {
+            background: #4CAF50;
+            color: white;
+            padding: 1rem;
+            border-radius: 12px;
+            margin-bottom: 1.5rem;
+            text-align: center;
+            display: none;
+            border: 2px solid #2E7D32;
+        }
+
+        .error-message {
+            background: #f44336;
+            color: white;
+            padding: 1rem;
+            border-radius: 12px;
+            margin-bottom: 1.5rem;
+            text-align: center;
+            display: none;
+            border: 2px solid #d32f2f;
+        }
+
+        .info-box {
+            background: #FFF9C4;
+            border: 2px solid #FFD700;
+            color: #2d5a27;
+            padding: 1rem;
+            border-radius: 12px;
+            margin-bottom: 1.5rem;
+            font-size: 0.9rem;
+        }
+
+        .floating-gator {
+            position: absolute;
+            top: -30px;
+            right: -20px;
+            font-size: 3rem;
+            opacity: 0.2;
+            transform: rotate(15deg);
+            pointer-events: none;
+        }
+
+        @media (max-width: 480px) {
+            .auth-container {
+                padding: 2rem 1.5rem;
+                margin: 10px;
+            }
+
+            .logo {
+                font-size: 1.5rem;
+            }
+
+            .logo-icon {
+                width: 50px;
+                height: 50px;
+                font-size: 1.5rem;
+            }
+
+            .auth-header h1 {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="auth-container">
+        <div class="floating-gator">🐊</div>
+        
+        <div class="logo-section">
+            <a href="/" class="logo">
+                <div class="logo-icon">
+                    <!-- Replace with your crocodile with clipboard image -->
+                    <img src="./taskgator-logo.png" alt="TaskGator Logo" style="width: 100%; height: 100%; border-radius: 8px;">
+                </div>
+                <span>TaskGator</span>
+            </a>
+        </div>
+
+        <div class="mascot-image">
+            <!-- Replace with your crocodile with computer image -->
+            <img src="./taskgator-auth.png" alt="TaskGator Mascot with Computer" style="max-width: 200px; height: auto; margin: 0 auto; display: block;">
+        </div>
+
+        <div class="auth-header" id="auth-header">
+            <h1>Loading...</h1>
+            <p>Please wait while we process your request</p>
+        </div>
+
+        <!-- Password Reset Form -->
+        <div id="reset-form-container" style="display: none;">
+            <form id="reset-form">
+                <div class="success-message" id="reset-success">
+                    Password reset link has been sent to your email address. Please check your inbox and spam folder.
+                </div>
+                
+                <div class="error-message" id="reset-error">
+                    Failed to send reset email. Please check your email address and try again.
+                </div>
+
+                <div class="form-group">
+                    <label for="reset-email">Email Address</label>
+                    <input type="email" id="reset-email" name="email" required 
+                           placeholder="Enter your registered email address">
+                </div>
+
+                <div class="info-box">
+                    💡 We'll send you a secure link to reset your password. The link will expire in 24 hours for security reasons.
+                </div>
+
+                <button type="submit" class="submit-button" id="reset-submit">
+                    Send Reset Link
+                </button>
+            </form>
+        </div>
+
+        <!-- Change Password Form -->
+        <div id="change-password-container" style="display: none;">
+            <form id="change-password-form">
+                <div class="success-message" id="change-success">
+                    Password changed successfully! Redirecting to app...
+                </div>
+                
+                <div class="error-message" id="change-error">
+                    Failed to change password. Please try again.
+                </div>
+
+                <div class="form-group">
+                    <label for="new-password">New Password</label>
+                    <input type="password" id="new-password" name="password" required 
+                           placeholder="Enter your new password" minlength="8">
+                </div>
+
+                <div class="form-group">
+                    <label for="confirm-password">Confirm Password</label>
+                    <input type="password" id="confirm-password" name="confirmPassword" required 
+                           placeholder="Confirm your new password" minlength="8">
+                </div>
+
+                <div class="info-box">
+                    🔒 Password must be at least 8 characters long
+                </div>
+
+                <button type="submit" class="submit-button" id="change-submit">
+                    Change Password
+                </button>
+            </form>
+        </div>
+
+        <!-- Email Confirmation -->
+        <div id="confirm-signup-container" style="display: none;">
+            <div class="success-message" id="confirm-success" style="display: block;">
+                <h2 style="margin-bottom: 10px;">Email Confirmed!</h2>
+                <p>Your email has been successfully verified.</p>
+            </div>
+
+            <div class="error-message" id="confirm-error" style="display: none;">
+                Failed to confirm email. Please try again or contact support.
+            </div>
+
+            <div class="info-box" id="confirm-info">
+                ✅ Thank you for confirming your email address
+            </div>
+
+            <!-- Instructions for Chrome Extension users -->
+            <div class="info-box" id="extension-instructions" style="margin-top: 1rem; background: #E8F5E9; border-color: #4CAF50;">
+                <p style="margin: 0; font-weight: 600; color: #2d5a27;">
+                    🌐 Using the Chrome Extension?
+                </p>
+                <p style="margin: 0.5rem 0 0 0; color: #333;">
+                    Return to your Canvas tab and click the TaskGator icon in Chrome to sign in!
+                </p>
+            </div>
+        </div>
+
+        <div class="back-link">
+            <a href="/">← Back to TaskGator Home</a>
+        </div>
+    </div>
+
+    <script>
+        // Supabase configuration
+        const SUPABASE_URL = 'https://oiffmuqaxcbrmqilvfrs.supabase.co';
+        // TODO: Replace with your actual Supabase anon key from your project settings
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9pZmZtdXFheGNicm1xaWx2ZnJzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDg0Nzg5MTYsImV4cCI6MjA2NDA1NDkxNn0.Fxn65ppz7nRKRNWzkkXXQ3BXJDRsEZMrFyzGXYF4-GU';
+
+        function hideAllMessages() {
+            document.querySelectorAll('.success-message, .error-message').forEach(msg => {
+                msg.style.display = 'none';
+            });
+        }
+
+        function showMessage(messageId, show = true) {
+            const message = document.getElementById(messageId);
+            message.style.display = show ? 'block' : 'none';
+        }
+
+        // Parse URL parameters
+        function getUrlParams() {
+            const hash = window.location.hash.substring(1);
+            const params = new URLSearchParams(hash);
+            const searchParams = new URLSearchParams(window.location.search);
+            
+            return {
+                access_token: params.get('access_token'),
+                refresh_token: params.get('refresh_token'),
+                type: params.get('type'),
+                error: params.get('error'),
+                error_description: params.get('error_description'),
+                token_hash: params.get('token_hash'),
+                code: searchParams.get('code')
+            };
+        }
+
+        // Initialize page based on URL parameters
+        async function initializePage() {
+            const params = getUrlParams();
+            const authHeader = document.getElementById('auth-header');
+            
+            if (params.error) {
+                // Handle error
+                authHeader.querySelector('h1').textContent = 'Error';
+                authHeader.querySelector('p').textContent = params.error_description || 'An error occurred';
+                return;
+            }
+
+            if (params.type === 'signup' && params.token_hash) {
+                // Email confirmation - need to verify the token first
+                authHeader.style.display = 'none';
+                
+                try {
+                    // Exchange token_hash for session
+                    const response = await fetch(`${SUPABASE_URL}/auth/v1/verify`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'apikey': SUPABASE_ANON_KEY,
+                            'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
+                        },
+                        body: JSON.stringify({
+                            token_hash: params.token_hash,
+                            type: 'signup'
+                        })
+                    });
+                    
+                    if (response.ok) {
+                        const data = await response.json();
+                        document.getElementById('confirm-signup-container').style.display = 'block';
+
+                        // Try to redirect to mobile app (won't work for extension users)
+                        // Extension users will see the instructions box instead
+                        setTimeout(() => {
+                            // Attempt deep link for mobile app users
+                            const deepLink = 'taskgator://auth-callback?type=signup&access_token=' + data.access_token + '&refresh_token=' + data.refresh_token;
+                            window.location.href = deepLink;
+
+                            // If still on page after 500ms, deep link failed (extension user)
+                            setTimeout(() => {
+                                // Update success message to indicate they should return to extension
+                                const successMsg = document.getElementById('confirm-success');
+                                if (successMsg) {
+                                    successMsg.querySelector('p').textContent = 'You can now sign in to TaskGator!';
+                                }
+                            }, 500);
+                        }, 1500);
+                    } else {
+                        const errorData = await response.json();
+                        console.error('Signup verification failed:', errorData);
+                        document.getElementById('confirm-signup-container').style.display = 'block';
+                        hideAllMessages();
+                        showMessage('confirm-error');
+                    }
+                } catch (error) {
+                    console.error('Verification error:', error);
+                    document.getElementById('confirm-signup-container').style.display = 'block';
+                    hideAllMessages();
+                    showMessage('confirm-error');
+                }
+                
+            } else if (params.type === 'recovery' && params.token_hash) {
+                // Password recovery - verify token and get session
+                try {
+                    const response = await fetch(`${SUPABASE_URL}/auth/v1/verify`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'apikey': SUPABASE_ANON_KEY,
+                            'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
+                        },
+                        body: JSON.stringify({
+                            token_hash: params.token_hash,
+                            type: 'recovery'
+                        })
+                    });
+                    
+                    if (response.ok) {
+                        const data = await response.json();
+                        // Store the session tokens for password update
+                        window.sessionStorage.setItem('recovery_access_token', data.access_token);
+                        window.sessionStorage.setItem('recovery_refresh_token', data.refresh_token);
+                        
+                        authHeader.querySelector('h1').textContent = 'Reset Your Password';
+                        authHeader.querySelector('p').textContent = 'Enter your new password below';
+                        document.getElementById('change-password-container').style.display = 'block';
+                    } else {
+                        const errorData = await response.json();
+                        console.error('Recovery verification failed:', errorData);
+                        authHeader.querySelector('h1').textContent = 'Error';
+                        authHeader.querySelector('p').textContent = 'Invalid or expired reset link. Please request a new one.';
+                        document.getElementById('reset-form-container').style.display = 'block';
+                    }
+                } catch (error) {
+                    console.error('Recovery verification error:', error);
+                    authHeader.querySelector('h1').textContent = 'Error';
+                    authHeader.querySelector('p').textContent = 'Failed to verify reset link. Please try again.';
+                    document.getElementById('reset-form-container').style.display = 'block';
+                }
+                
+            } else {
+                // Default - show password reset request form
+                authHeader.querySelector('h1').textContent = 'Reset Your Password';
+                authHeader.querySelector('p').textContent = 'Enter your email address and we\'ll send you a link to reset your password';
+                document.getElementById('reset-form-container').style.display = 'block';
+            }
+        }
+
+        // Handle password reset form
+        document.getElementById('reset-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const email = document.getElementById('reset-email').value.trim();
+            const submitButton = document.getElementById('reset-submit');
+            
+            if (!email) {
+                hideAllMessages();
+                showMessage('reset-error');
+                return;
+            }
+
+            // Validate email format
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(email)) {
+                hideAllMessages();
+                document.getElementById('reset-error').textContent = 'Please enter a valid email address.';
+                showMessage('reset-error');
+                return;
+            }
+            
+            // Disable button and show loading state
+            submitButton.disabled = true;
+            submitButton.textContent = 'Sending...';
+            hideAllMessages();
+            
+            try {
+                // Make API call to Supabase
+                const response = await fetch(`${SUPABASE_URL}/auth/v1/recover`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'apikey': SUPABASE_ANON_KEY,
+                        'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
+                    },
+                    body: JSON.stringify({
+                        email: email,
+                        options: {
+                            // Configure this URL in your Supabase Auth settings
+                            redirectTo: `${window.location.origin}/reset-password`
+                        }
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    // Success
+                    showMessage('reset-success');
+                    document.getElementById('reset-email').value = '';
+                } else {
+                    // Error from API
+                    document.getElementById('reset-error').textContent = 
+                        data.error_description || data.msg || 'Failed to send reset email. Please try again.';
+                    showMessage('reset-error');
+                }
+            } catch (error) {
+                // Network or other error
+                console.error('Password reset error:', error);
+                document.getElementById('reset-error').textContent = 
+                    'Network error. Please check your connection and try again.';
+                showMessage('reset-error');
+            } finally {
+                // Re-enable button
+                submitButton.disabled = false;
+                submitButton.textContent = 'Send Reset Link';
+            }
+        });
+
+        // Handle change password form
+        document.getElementById('change-password-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const newPassword = document.getElementById('new-password').value;
+            const confirmPassword = document.getElementById('confirm-password').value;
+            const submitButton = document.getElementById('change-submit');
+            
+            // Get the stored access token from session storage
+            const accessToken = window.sessionStorage.getItem('recovery_access_token');
+            const refreshToken = window.sessionStorage.getItem('recovery_refresh_token');
+            
+            if (!accessToken) {
+                hideAllMessages();
+                document.getElementById('change-error').textContent = 'Session expired. Please request a new password reset link.';
+                showMessage('change-error');
+                return;
+            }
+            
+            // Validate passwords match
+            if (newPassword !== confirmPassword) {
+                hideAllMessages();
+                document.getElementById('change-error').textContent = 'Passwords do not match.';
+                showMessage('change-error');
+                return;
+            }
+            
+            // Disable button and show loading state
+            submitButton.disabled = true;
+            submitButton.textContent = 'Updating...';
+            hideAllMessages();
+            
+            try {
+                // Update password using the stored access token
+                const response = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'apikey': SUPABASE_ANON_KEY,
+                        'Authorization': `Bearer ${accessToken}`
+                    },
+                    body: JSON.stringify({
+                        password: newPassword
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    // Success
+                    showMessage('change-success');
+                    
+                    // Clear stored tokens
+                    window.sessionStorage.removeItem('recovery_access_token');
+                    window.sessionStorage.removeItem('recovery_refresh_token');
+                    
+                    // Redirect to app after 2 seconds
+                    setTimeout(() => {
+                        window.location.href = 'taskgator://auth-callback?type=password_recovery&access_token=' + accessToken + '&refresh_token=' + refreshToken;
+                    }, 2000);
+                } else {
+                    // Error from API
+                    document.getElementById('change-error').textContent = 
+                        data.error_description || data.msg || 'Failed to update password. Please try again.';
+                    showMessage('change-error');
+                }
+            } catch (error) {
+                // Network or other error
+                console.error('Password update error:', error);
+                document.getElementById('change-error').textContent = 
+                    'Network error. Please check your connection and try again.';
+                showMessage('change-error');
+            } finally {
+                // Re-enable button if there was an error
+                if (!document.getElementById('change-success').style.display || document.getElementById('change-success').style.display === 'none') {
+                    submitButton.disabled = false;
+                    submitButton.textContent = 'Change Password';
+                }
+            }
+        });
+
+        // Add animation to mascot
+        const mascot = document.querySelector('.mascot-image img');
+        if (mascot) {
+            setInterval(() => {
+                mascot.style.transform = 'scale(1.05)';
+                setTimeout(() => {
+                    mascot.style.transform = 'scale(1)';
+                }, 200);
+            }, 3000);
+        }
+
+        // Add floating animation to the floating gator
+        const floatingGator = document.querySelector('.floating-gator');
+        if (floatingGator) {
+            setInterval(() => {
+                floatingGator.style.transform = 'rotate(15deg) translateY(-5px)';
+                setTimeout(() => {
+                    floatingGator.style.transform = 'rotate(15deg) translateY(0px)';
+                }, 1000);
+            }, 4000);
+        }
+
+        // Initialize page on load
+        window.addEventListener('load', initializePage);
+    </script>

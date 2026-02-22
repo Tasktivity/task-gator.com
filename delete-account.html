@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-9YBMSKWESE"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-9YBMSKWESE');
+    </script>
+    <title>Account Deletion Request - TaskGator Canvas Assignment Manager</title>
+    <meta name="description" content="Request permanent deletion of your TaskGator account and associated data. Process is irreversible and complies with data protection requirements.">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://www.task-gator.com/delete-account.html">
+    <link rel="icon" type="image/png" href="./taskgator-favicon.png">
+    <link rel="shortcut icon" type="image/png" href="./taskgator-favicon.png">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header */
+        header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+            gap: 20px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #2d5a27;
+            text-decoration: none;
+        }
+
+        .logo-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3);
+            border: 3px solid #2E7D32;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #FFD700;
+        }
+
+        .logo-icon img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .back-home {
+            background: linear-gradient(135deg, #4CAF50 0%, #2E7D32 100%);
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 25px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 3px 12px rgba(76, 175, 80, 0.25);
+            position: relative;
+            overflow: hidden;
+            text-transform: none;
+            letter-spacing: 0.3px;
+            white-space: nowrap;
+            flex-shrink: 0;
+            min-width: auto;
+        }
+
+        .back-home::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .back-home:hover::before {
+            left: 100%;
+        }
+
+        .back-home:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 30px rgba(76, 175, 80, 0.4);
+            background: linear-gradient(135deg, #45a049 0%, #2d5a27 100%);
+        }
+
+        .back-home:active {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3);
+        }
+
+        /* Main Content */
+        .main-content {
+            background: white;
+            margin: 2rem 0;
+            padding: 3rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .page-title {
+            font-size: 2.5rem;
+            color: #2d5a27;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .intro-text {
+            text-align: center;
+            color: #666;
+            font-size: 1.1rem;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #FFD700;
+        }
+
+        .section {
+            margin-bottom: 2rem;
+        }
+
+        .section h2 {
+            color: #2d5a27;
+            font-size: 1.4rem;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid #FFD700;
+        }
+
+        .section h3 {
+            color: #4CAF50;
+            font-size: 1.2rem;
+            margin-bottom: 0.8rem;
+            margin-top: 1.5rem;
+        }
+
+        .section p, .section li {
+            margin-bottom: 0.8rem;
+        }
+
+        .section ul {
+            margin-left: 1.5rem;
+        }
+
+        .highlight {
+            background: #FFF9C4;
+            padding: 1.5rem;
+            border-left: 4px solid #FFD700;
+            border-radius: 5px;
+            margin: 1.5rem 0;
+        }
+
+        .warning-box {
+            background: #FFE0E0;
+            border: 2px solid #FF6B6B;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin: 1.5rem 0;
+        }
+
+        .warning-box h4 {
+            color: #CC0000;
+            margin-bottom: 0.5rem;
+        }
+
+        /* Form Styles */
+        .deletion-form {
+            background: #f8f9fa;
+            padding: 2rem;
+            border-radius: 10px;
+            border: 2px solid #FFD700;
+            margin: 2rem 0;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #2d5a27;
+        }
+
+        .form-group input[type="email"],
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input[type="email"]:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #4CAF50;
+            box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.1);
+        }
+
+        .form-group textarea {
+            height: 100px;
+            resize: vertical;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin: 1.5rem 0;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            margin-top: 4px;
+            transform: scale(1.2);
+        }
+
+        .checkbox-group label {
+            flex: 1;
+            margin-bottom: 0;
+            font-weight: normal;
+            cursor: pointer;
+        }
+
+        .submit-button {
+            background: linear-gradient(135deg, #FF6B6B 0%, #CC0000 100%);
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.3);
+        }
+
+        .submit-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 107, 107, 0.4);
+            background: linear-gradient(135deg, #FF5252 0%, #B71C1C 100%);
+        }
+
+        .submit-button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .fallback-contact {
+            background: #E3F2FD;
+            padding: 1.5rem;
+            border-radius: 10px;
+            border: 2px solid #2196F3;
+            margin-top: 2rem;
+            text-align: center;
+        }
+
+        .fallback-contact h4 {
+            color: #1976D2;
+            margin-bottom: 0.5rem;
+        }
+
+        /* Footer */
+        footer {
+            background: #2d5a27;
+            color: white;
+            padding: 2rem 0;
+            text-align: center;
+        }
+
+        footer a {
+            color: #FFD700;
+            text-decoration: none;
+        }
+
+        footer a:hover {
+            text-decoration: underline;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .main-content {
+                padding: 1.5rem;
+                margin: 1rem 0;
+            }
+
+            .page-title {
+                font-size: 2rem;
+            }
+
+            .container {
+                padding: 0 15px;
+            }
+
+            nav {
+                padding: 0.75rem 0;
+                gap: 15px;
+            }
+            
+            .logo {
+                font-size: 1.5rem;
+                gap: 12px;
+            }
+            
+            .logo-icon {
+                width: 40px;
+                height: 40px;
+            }
+            
+            .back-home {
+                padding: 8px 16px;
+                font-size: 13px;
+                gap: 4px;
+                border-radius: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav class="container">
+            <a href="https://www.task-gator.com" class="logo">
+                <div class="logo-icon">
+                    <img src="./taskgator-logo.png" alt="TaskGator Logo" style="width: 100%; height: 100%; border-radius: 8px;">
+                </div>
+                <span>TaskGator</span>
+            </a>
+            <a href="https://www.task-gator.com" class="back-home">← Back to Home</a>
+        </nav>
+    </header>
+
+    <main class="container">
+        <div class="main-content">
+            <h1 class="page-title">Account and Data Deletion</h1>
+            <div class="intro-text">
+                Request permanent deletion of your TaskGator account and all associated data. This action is irreversible and cannot be undone.
+            </div>
+
+            <div class="warning-box">
+                <h4>⚠️ Important Warning</h4>
+                <p><strong>Account deletion is permanent and irreversible.</strong> Once processed, you will lose access to:</p>
+                <ul style="margin-top: 10px; margin-left: 20px;">
+                    <li>Your TaskGator account and login credentials</li>
+                    <li>All synced assignment data from Canvas</li>
+                    <li>Your app preferences and settings</li>
+                    <li>Any subscription or purchase history</li>
+                </ul>
+            </div>
+
+            <div class="section">
+                <h2>What Data Will Be Deleted</h2>
+                <p>Upon processing your deletion request, we will permanently remove:</p>
+                <ul>
+                    <li><strong>Account Information:</strong> Your email address, user ID, and authentication tokens</li>
+                    <li><strong>Canvas Data:</strong> All synced assignments, grades, course information, and discussion posts</li>
+                    <li><strong>User Preferences:</strong> App settings, notification preferences, and manual assignment flags</li>
+                    <li><strong>Purchase Information:</strong> Subscription status, billing history, and payment details</li>
+                    <li><strong>Usage Data:</strong> App interaction patterns, performance metrics, and analytics data</li>
+                    <li><strong>Support Communications:</strong> Previous support tickets and correspondence</li>
+                </ul>
+            </div>
+
+            <div class="section">
+                <h2>Data Retention Policy</h2>
+                <div class="highlight">
+                    <p><strong>What We Keep:</strong> We may retain anonymized transaction records for financial auditing purposes as required by law (typically 7 years). These records cannot be linked back to your identity after deletion.</p>
+                    <p><strong>Processing Timeline:</strong> Your deletion request will be processed within 14 business days. You will receive a confirmation email once the deletion is complete.</p>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>Deletion Request Form</h2>
+                <div class="deletion-form">
+                    <form action="https://formsubmit.co/3473b8f6abf8b27a772a0e37b20afcb9" method="POST" id="deletionForm">
+                        <!-- FormSubmit Configuration -->
+                        <input type="hidden" name="_subject" value="TaskGator Account Deletion Request">
+                        <input type="hidden" name="_next" value="https://www.task-gator.com/deletion-success.html">
+                        
+                        <div class="form-group">
+                            <label for="email">Account Email Address *</label>
+                            <input type="email" id="email" name="email" 
+                                   placeholder="Enter the email address associated with your TaskGator account" 
+                                   required 
+                                   pattern="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="reason">Reason for Deletion (Optional)</label>
+                            <textarea id="reason" name="reason" 
+                                      placeholder="Optional: Let us know why you're deleting your account. This helps us improve TaskGator."></textarea>
+                        </div>
+
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="confirm" name="confirm" required value="confirmed">
+                            <label for="confirm">
+                                I understand that deleting my TaskGator account is <strong>permanent and irreversible</strong>. 
+                                All my data will be permanently removed and cannot be recovered. 
+                                I acknowledge that this action cannot be undone.
+                            </label>
+                        </div>
+
+                        <button type="submit" class="submit-button">
+                            Request Account Deletion
+                        </button>
+                    </form>
+                </div>
+
+                <div class="fallback-contact">
+                    <h4>Need Help?</h4>
+                    <p>If you're having trouble with this form, you can email your deletion request directly to: 
+                    <strong><a href="mailto:Support@Task-Gator.com">Support@Task-Gator.com</a></strong></p>
+                    <p>Please include your account email address and confirmation that you understand the deletion is permanent.</p>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>Contact Information</h2>
+                <p>Questions about account deletion or data privacy? Contact us:</p>
+                <div style="background: #f8f9fa; padding: 1rem; border-radius: 8px; margin-top: 1rem;">
+                    <p><strong>TaskGator LLC</strong><br>
+                    30 N Gould St Ste N<br>
+                    Sheridan, WY 82801 US<br>
+                    <strong>Email:</strong> <a href="mailto:Support@Task-Gator.com">Support@Task-Gator.com</a></p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2025–2026 TaskGator LLC. All rights reserved. | 
+            <a href="./privacy-policy.html">Privacy Policy</a> | 
+            <a href="./terms-of-service.html">Terms of Service</a></p>
+        </div>
+    </footer>
+
+    <script>
+        // Form validation and user experience enhancements
+        document.getElementById('deletionForm').addEventListener('submit', function(e) {
+            const email = document.getElementById('email').value;
+            const confirm = document.getElementById('confirm').checked;
+            
+            if (!email || !confirm) {
+                e.preventDefault();
+                alert('Please fill in your email address and confirm that you understand this action is permanent.');
+                return;
+            }
+            
+            // Final confirmation dialog
+            const finalConfirmation = confirm(
+                'FINAL CONFIRMATION\n\n' +
+                'Are you absolutely sure you want to delete your TaskGator account?\n\n' +
+                '• This action is PERMANENT and IRREVERSIBLE\n' +
+                '• All your data will be deleted within 14 business days\n' +
+                '• You will lose access to all synced assignments and preferences\n\n' +
+                'Click OK to proceed with the deletion request, or Cancel to keep your account.'
+            );
+            
+            if (!finalConfirmation) {
+                e.preventDefault();
+                return;
+            }
+            
+            // Show processing message
+            const submitButton = document.querySelector('.submit-button');
+            submitButton.textContent = 'Submitting Request...';
+            submitButton.disabled = true;
+        });
+
+        // Email validation feedback
+        document.getElementById('email').addEventListener('input', function(e) {
+            const email = e.target.value;
+            const isValid = /^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(email);
+            
+            if (email && !isValid) {
+                e.target.style.borderColor = '#FF6B6B';
+            } else {
+                e.target.style.borderColor = '#ddd';
+            }
+        });
+    </script>
+</body>
+</html>

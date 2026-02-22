@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+    
+    <!-- Main page -->
+    <url>
+        <loc>https://www.task-gator.com/</loc>
+        <lastmod>2026-02-20</lastmod>
+        <changefreq>weekly</changefreq>
+        <priority>1.0</priority>
+        <image:image>
+            <image:loc>https://www.task-gator.com/taskgator-hero.png</image:loc>
+            <image:title>TaskGator Canvas Assignment Manager</image:title>
+            <image:caption>TaskGator helps students manage Canvas LMS assignments with AI-powered features</image:caption>
+        </image:image>
+        <image:image>
+            <image:loc>https://www.task-gator.com/taskgator-logo.png</image:loc>
+            <image:title>TaskGator Logo</image:title>
+            <image:caption>TaskGator - Canvas Assignment Manager for Students</image:caption>
+        </image:image>
+    </url>
+    
+    <!-- Privacy Policy -->
+    <url>
+        <loc>https://www.task-gator.com/privacy-policy.html</loc>
+        <lastmod>2026-02-20</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.7</priority>
+    </url>
+    
+    <!-- Terms of Service -->
+    <url>
+        <loc>https://www.task-gator.com/terms-of-service.html</loc>
+        <lastmod>2026-02-20</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.7</priority>
+    </url>
+    
+    <!-- Account Deletion -->
+    <url>
+        <loc>https://www.task-gator.com/delete-account.html</loc>
+        <lastmod>2026-02-20</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.6</priority>
+    </url>
+    
+    <!-- Deletion Success (Not indexed - thank you page) -->
+    <!-- Note: deletion-success.html is intentionally excluded as it's a confirmation page -->
+    
+</urlset>
