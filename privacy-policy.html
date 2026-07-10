@@ -18,264 +18,37 @@
     <link rel="icon" type="image/png" href="./taskgator-favicon.png">
     <link rel="shortcut icon" type="image/png" href="./taskgator-favicon.png">
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+@import url("https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&display=swap");
+:root{--tg-primary:#2E7D32;--tg-primary-dark:#1B5E20;--tg-secondary:#FFD700;--tg-surface:#FFFFFF;--tg-background:#FFFDE7;--tg-on-primary:#FFFFFF;--tg-text:#2D3B45;--tg-muted:#5C6670;--tg-border:#D7DADE;--tg-link:#1B5E20;--tg-error:#C62828;--tg-r-s:8px;--tg-r-m:12px;--tg-r-l:16px;--tg-shadow:0 4px 12px rgba(20,40,20,.08),0 16px 40px rgba(20,40,20,.10);--disp:"Baloo 2",ui-rounded,"SF Pro Rounded","Segoe UI",system-ui,sans-serif;--body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:var(--body);line-height:1.6;color:var(--tg-text);background:var(--tg-background);min-height:100vh}
+a{color:var(--tg-link)}
 
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            line-height: 1.6;
-            color: #333;
-            background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
-            min-height: 100vh;
-        }
+.container{max-width:900px;margin:0 auto;padding:0 20px}
+header{background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--tg-border);position:sticky;top:0;z-index:100}
+nav{display:flex;justify-content:space-between;align-items:center;padding:.7rem 0}
+.logo{display:flex;align-items:center;gap:12px;font-family:var(--disp);font-size:1.35rem;font-weight:700;color:var(--tg-primary-dark);text-decoration:none}
+.logo-icon{width:42px;height:42px;border-radius:10px;overflow:hidden;background:var(--tg-secondary);flex-shrink:0}
+.logo-icon img{width:100%;height:100%;object-fit:cover}
+.back-home,.back-link{background:transparent;color:var(--tg-primary-dark);border:1.5px solid var(--tg-primary);padding:9px 18px;border-radius:999px;text-decoration:none;font-weight:700;font-size:.88rem;transition:background .15s ease,color .15s ease;display:inline-block}
+.back-home:hover,.back-link:hover{background:var(--tg-primary);color:var(--tg-on-primary)}
+.page-title{font-family:var(--disp);font-size:2.1rem;font-weight:800;color:var(--tg-primary-dark);text-align:center;margin:2.2rem 0 1.4rem}
+.main-content{background:var(--tg-surface);border:1px solid var(--tg-border);border-radius:var(--tg-r-l);box-shadow:var(--tg-shadow);padding:2.2rem 2.4rem;margin-bottom:2.5rem}
+.section{margin-bottom:1.8rem}
+.section h2{font-family:var(--disp);font-size:1.35rem;font-weight:700;color:var(--tg-primary-dark);margin-bottom:.7rem}
+.section h3{font-size:1.05rem;font-weight:700;color:var(--tg-text);margin:.9rem 0 .4rem}
+.section p,.section li{color:var(--tg-text);font-size:.96rem}
+.section ul{padding-left:1.3rem;margin:.5rem 0}
+.highlight{background:rgba(255,215,0,.16);border-left:4px solid var(--tg-secondary);border-radius:var(--tg-r-s);padding:1rem 1.2rem;margin:1rem 0}
+.warning,.warning-box{background:rgba(255,215,0,.14);border:1px solid var(--tg-secondary);border-left:4px solid var(--tg-secondary);border-radius:var(--tg-r-s);padding:1rem 1.2rem;margin:1rem 0;color:var(--tg-text)}
+.last-updated{text-align:center;color:var(--tg-muted);font-size:.88rem;margin-bottom:1.6rem}
+.contact-info{background:rgba(46,125,50,.08);border:1px solid rgba(46,125,50,.25);border-radius:var(--tg-r-m);padding:1.2rem 1.4rem;margin-top:1.5rem}
+.contact-info a{color:var(--tg-link);font-weight:700}
+footer,.site-footer{background:var(--tg-primary-dark);color:#CFE3D2;text-align:center;font-size:.88rem;padding:16px}
+footer a,.site-footer a{color:var(--tg-secondary);text-decoration:underline;text-underline-offset:2px}
+@media(max-width:640px){.main-content{padding:1.5rem 1.2rem}.page-title{font-size:1.7rem}}
 
-        .container {
-            max-width: 1000px;
-            margin: 0 auto;
-            padding: 0 20px;
-        }
-
-        /* Header */
-        header {
-            background: rgba(255, 255, 255, 0.95);
-            backdrop-filter: blur(10px);
-            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
-            position: sticky;
-            top: 0;
-            z-index: 100;
-        }
-
-        nav {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 1rem 0;
-            gap: 20px;
-        }
-
-        .logo {
-            display: flex;
-            align-items: center;
-            gap: 15px;
-            font-size: 1.8rem;
-            font-weight: bold;
-            color: #2d5a27;
-            text-decoration: none;
-        }
-
-        .logo-icon {
-            width: 50px;
-            height: 50px;
-            border-radius: 12px;
-            box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3);
-            border: 3px solid #2E7D32;
-            overflow: hidden;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: #FFD700;
-        }
-
-        .logo-icon img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
-
-        .back-home {
-            background: linear-gradient(135deg, #4CAF50 0%, #2E7D32 100%);
-            color: white;
-            padding: 10px 20px;
-            border: none;
-            border-radius: 25px;
-            font-weight: 600;
-            font-size: 14px;
-            cursor: pointer;
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            text-decoration: none;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            box-shadow: 0 3px 12px rgba(76, 175, 80, 0.25);
-            position: relative;
-            overflow: hidden;
-            text-transform: none;
-            letter-spacing: 0.3px;
-            white-space: nowrap;
-            flex-shrink: 0;
-            min-width: auto;
-        }
-
-        .back-home::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: -100%;
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
-            transition: left 0.5s;
-        }
-
-        .back-home:hover::before {
-            left: 100%;
-        }
-
-        .back-home:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 8px 30px rgba(76, 175, 80, 0.4);
-            background: linear-gradient(135deg, #45a049 0%, #2d5a27 100%);
-        }
-
-        .back-home:active {
-            transform: translateY(-1px);
-            box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3);
-        }
-
-        /* Mobile optimizations */
-        @media (max-width: 768px) {
-            nav {
-                padding: 0.75rem 0;
-                gap: 15px;
-            }
-            
-            .logo {
-                font-size: 1.5rem;
-                gap: 12px;
-            }
-            
-            .logo-icon {
-                width: 40px;
-                height: 40px;
-            }
-            
-            .back-home {
-                padding: 8px 16px;
-                font-size: 13px;
-                gap: 4px;
-                border-radius: 20px;
-            }
-            
-            .container {
-                padding: 0 15px;
-            }
-        }
-
-        /* Main Content */
-        .main-content {
-            background: white;
-            margin: 2rem 0;
-            padding: 3rem;
-            border-radius: 15px;
-            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
-        }
-
-        .page-title {
-            font-size: 2.5rem;
-            color: #2d5a27;
-            margin-bottom: 1rem;
-            text-align: center;
-        }
-
-        .last-updated {
-            text-align: center;
-            color: #666;
-            font-style: italic;
-            margin-bottom: 2rem;
-            padding-bottom: 1rem;
-            border-bottom: 2px solid #FFD700;
-        }
-
-        .section {
-            margin-bottom: 2.5rem;
-        }
-
-        .section h2 {
-            color: #2d5a27;
-            font-size: 1.5rem;
-            margin-bottom: 1rem;
-            padding-bottom: 0.5rem;
-            border-bottom: 1px solid #FFD700;
-        }
-
-        .section h3 {
-            color: #4CAF50;
-            font-size: 1.2rem;
-            margin-bottom: 0.8rem;
-            margin-top: 1.5rem;
-        }
-
-        .section p {
-            margin-bottom: 1rem;
-            text-align: justify;
-        }
-
-        .section ul {
-            margin-left: 2rem;
-            margin-bottom: 1rem;
-        }
-
-        .section li {
-            margin-bottom: 0.5rem;
-        }
-
-        .contact-info {
-            background: #FFF9C4;
-            padding: 1.5rem;
-            border-radius: 10px;
-            border: 2px solid #FFD700;
-            margin-top: 1rem;
-        }
-
-        .contact-info h4 {
-            color: #2d5a27;
-            margin-bottom: 0.5rem;
-        }
-
-        .highlight {
-            background: #FFF9C4;
-            padding: 1rem;
-            border-left: 4px solid #FFD700;
-            border-radius: 5px;
-            margin: 1rem 0;
-        }
-
-        /* Footer */
-        footer {
-            background: #2d5a27;
-            color: white;
-            padding: 2rem 0;
-            text-align: center;
-        }
-
-        footer a {
-            color: #FFD700;
-            text-decoration: none;
-        }
-
-        footer a:hover {
-            text-decoration: underline;
-        }
-
-        /* Responsive Design */
-        @media (max-width: 768px) {
-            .main-content {
-                padding: 1.5rem;
-                margin: 1rem 0;
-            }
-
-            .page-title {
-                font-size: 2rem;
-            }
-
-            .container {
-                padding: 0 15px;
-            }
-        }
-    </style>
+</style>
 </head>
 <body>
     <header>
@@ -399,7 +172,7 @@
                 <p>The AI Assistant feature allows you to ask questions about your course content (e.g., "When is my next exam?" or "What are the requirements for the final project?"). This feature uses cloud processing:</p>
                 <ul>
                     <li><strong>Data Sent:</strong> Your question and relevant course content chunks (assignment descriptions, syllabus text, discussion board content, and other instructional material from your synced courses). Personal data such as your name or email is not included in AI processing requests.</li>
-                    <li><strong>Where It's Sent:</strong> Your question is sent to a Supabase edge function hosted on AWS infrastructure, which forwards it to <strong>OpenAI's API</strong> (api.openai.com) for AI processing. OpenAI does not use API inputs for model training. See <a href="https://openai.com/enterprise-privacy/" style="color: #4CAF50;">OpenAI's API Data Usage Policy</a>.</li>
+                    <li><strong>Where It's Sent:</strong> Your question is sent to a Supabase edge function hosted on AWS infrastructure, which forwards it to <strong>OpenAI's API</strong> (api.openai.com) for AI processing. OpenAI does not use API inputs for model training. See <a href="https://openai.com/enterprise-privacy/">OpenAI's API Data Usage Policy</a>.</li>
                     <li><strong>Processing:</strong> Course content is processed ephemerally by OpenAI to generate a response to your question. All API calls are made with <code>store: false</code>, which prevents OpenAI from retaining your data beyond the immediate processing of each request. OpenAI does not use API inputs for model training.</li>
                     <li><strong>Purpose:</strong> To answer student questions about their own course materials using AI-powered natural language understanding.</li>
                 </ul>
@@ -409,7 +182,7 @@
                 <p>When Canvas course materials contain images (e.g., scanned handouts, image-based assignment instructions) or scanned PDF pages that cannot be parsed locally, the extension sends image data to our cloud infrastructure for text extraction (OCR) and analysis. Specifically:</p>
                 <ul>
                     <li><strong>Data Sent:</strong> Image content from Canvas course materials (assignment descriptions, syllabus images, scanned documents).</li>
-                    <li><strong>Where It's Sent:</strong> Supabase edge functions hosted on AWS infrastructure, which forward data to <strong>OpenAI's API</strong> (api.openai.com) for processing. OpenAI does not use API inputs for model training. See <a href="https://openai.com/enterprise-privacy/" style="color: #4CAF50;">OpenAI's API Data Usage Policy</a>.</li>
+                    <li><strong>Where It's Sent:</strong> Supabase edge functions hosted on AWS infrastructure, which forward data to <strong>OpenAI's API</strong> (api.openai.com) for processing. OpenAI does not use API inputs for model training. See <a href="https://openai.com/enterprise-privacy/">OpenAI's API Data Usage Policy</a>.</li>
                     <li><strong>Processing:</strong> Image data is processed ephemerally by OpenAI for text extraction. All API calls are made with <code>store: false</code>, preventing retention beyond immediate processing. OpenAI does not use this data for model training.</li>
                     <li><strong>Purpose:</strong> To extract readable text from images and scanned documents that cannot be parsed using on-device methods.</li>
                 </ul>
@@ -418,7 +191,7 @@
                 <div class="highlight">
                     <p><strong>How It Works:</strong> To power the AI Assistant's ability to answer questions about your courses, instructional content from your synced courses (syllabi, assignment descriptions, rubrics, course pages, announcements, and other professor-created materials) is extracted, split into text chunks, and stored in our Supabase database along with vector embeddings for semantic search.</p>
                     <p>This content is <strong>course-wide instructional material created by professors and institutions</strong> — it does not include individual student submissions, grades, or personal academic records. Stored content is updated during each course sync. Content for courses you deselect is no longer updated and is automatically removed after 6 months of inactivity. All content is immediately deleted when you delete your account.</p>
-                    <p><strong>Data Handling and Training:</strong> Your data is not used to train AI models. Vector embeddings are generated by sending course content to <strong>OpenAI's Embeddings API</strong>. OpenAI does not use API inputs for model training. See <a href="https://openai.com/enterprise-privacy/" style="color: #4CAF50;">OpenAI's API Data Usage Policy</a>.</p>
+                    <p><strong>Data Handling and Training:</strong> Your data is not used to train AI models. Vector embeddings are generated by sending course content to <strong>OpenAI's Embeddings API</strong>. OpenAI does not use API inputs for model training. See <a href="https://openai.com/enterprise-privacy/">OpenAI's API Data Usage Policy</a>.</p>
                 </div>
             </div>
 
@@ -442,7 +215,7 @@
                 <p>TaskGator does <strong>not</strong> sell user data and does <strong>not</strong> use data for advertising purposes. We share data only with the following service providers, solely to deliver the Extension's functionality:</p>
                 <ul>
                     <li><strong>Supabase (AWS infrastructure):</strong> Cloud database and edge functions for user accounts, data synchronization, course content storage, AI Assistant chat processing, and AI image text extraction.</li>
-                    <li><strong>OpenAI (via Supabase edge functions):</strong> All AI features — including the AI Assistant, assignment parsing, image text extraction, and content embedding — are processed by OpenAI's API. Our Supabase edge functions forward requests to api.openai.com. We configure all API calls with <code>store: false</code>, which prevents OpenAI from retaining your data beyond the immediate processing of each request. OpenAI does not use API inputs for model training. See <a href="https://openai.com/enterprise-privacy/" style="color: #4CAF50;">OpenAI's API Data Usage Policy</a>.</li>
+                    <li><strong>OpenAI (via Supabase edge functions):</strong> All AI features — including the AI Assistant, assignment parsing, image text extraction, and content embedding — are processed by OpenAI's API. Our Supabase edge functions forward requests to api.openai.com. We configure all API calls with <code>store: false</code>, which prevents OpenAI from retaining your data beyond the immediate processing of each request. OpenAI does not use API inputs for model training. See <a href="https://openai.com/enterprise-privacy/">OpenAI's API Data Usage Policy</a>.</li>
                 </ul>
                 <p>We may change or add AI processing providers in the future. If we do, the updated provider(s) will be disclosed in this Privacy Policy before the change takes effect, and all providers will be held to equivalent or stronger data protection standards (no training on user data, no retention beyond immediate processing).</p>
                 <p>Canvas data accessed via the extension is stored locally in an AES-256 encrypted database within your browser. It is not sent to external servers except for the specific AI processing flows described in Sections 4.A, 4.B, and 4.C above.</p>
@@ -471,7 +244,7 @@
                 <p>Session and feature usage events are stored in our Supabase database. Analytics records include only aggregate behavioral data (session duration, feature usage counts, browser platform) and do not contain educational content or student records.</p>
 
                 <h3>Website Analytics and Cookies:</h3>
-                <p>The TaskGator website (task-gator.com) uses Google Analytics to understand how visitors interact with the website. Google Analytics uses cookies to collect anonymous usage data such as pages visited, time on site, and referring sources. This data is used solely to improve the website experience and is not linked to your TaskGator account or educational data. You can learn more about Google's data practices at <a href="https://policies.google.com/privacy" style="color: #4CAF50;">Google's Privacy Policy</a> and opt out of Google Analytics tracking by installing the <a href="https://tools.google.com/dlpage/gaoptout" style="color: #4CAF50;">Google Analytics Opt-out Browser Add-on</a>.</p>
+                <p>The TaskGator website (task-gator.com) uses Google Analytics to understand how visitors interact with the website. Google Analytics uses cookies to collect anonymous usage data such as pages visited, time on site, and referring sources. This data is used solely to improve the website experience and is not linked to your TaskGator account or educational data. You can learn more about Google's data practices at <a href="https://policies.google.com/privacy">Google's Privacy Policy</a> and opt out of Google Analytics tracking by installing the <a href="https://tools.google.com/dlpage/gaoptout">Google Analytics Opt-out Browser Add-on</a>.</p>
                 <p>The TaskGator Chrome extension itself does not use Google Analytics or any third-party analytics services.</p>
             </div>
 
@@ -491,7 +264,7 @@
 
                 <h3>Your Right to Deletion:</h3>
                 <ul>
-                    <li><strong>Requesting Deletion:</strong> You may request the permanent deletion of your entire account and all associated data from our servers by visiting our <a href="./delete-account.html" style="color: #4CAF50; font-weight: bold;">Account Deletion Request page</a> or by emailing us at Support@Task-Gator.com.</li>
+                    <li><strong>Requesting Deletion:</strong> You may request the permanent deletion of your entire account and all associated data from our servers by visiting our <a href="./delete-account.html">Account Deletion Request page</a> or by emailing us at Support@Task-Gator.com.</li>
                     <li><strong>Uninstalling the Extension:</strong> Removing the TaskGator extension from Chrome will delete all locally stored data (encrypted IndexedDB and extension storage) but will not delete your data from our servers.</li>
                     <li><strong>Signing Out:</strong> Signing out of TaskGator will immediately clear all locally cached data and authentication tokens from your browser.</li>
                 </ul>

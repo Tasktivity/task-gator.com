@@ -5,25 +5,33 @@
     <!-- Main page -->
     <url>
         <loc>https://www.task-gator.com/</loc>
-        <lastmod>2026-02-20</lastmod>
+        <lastmod>2026-07-09</lastmod>
         <changefreq>weekly</changefreq>
         <priority>1.0</priority>
         <image:image>
             <image:loc>https://www.task-gator.com/taskgator-hero.png</image:loc>
-            <image:title>TaskGator Canvas Assignment Manager</image:title>
-            <image:caption>TaskGator helps students manage Canvas LMS assignments with AI-powered features</image:caption>
+            <image:title>TaskGator — AI-Powered Course Help for Canvas LMS</image:title>
+            <image:caption>TaskGator brings every Canvas assignment into one side panel with an AI assistant grounded in your course content</image:caption>
         </image:image>
         <image:image>
             <image:loc>https://www.task-gator.com/taskgator-logo.png</image:loc>
             <image:title>TaskGator Logo</image:title>
-            <image:caption>TaskGator - Canvas Assignment Manager for Students</image:caption>
+            <image:caption>TaskGator - AI-powered course help for Canvas LMS</image:caption>
         </image:image>
+    </url>
+    
+    <!-- Pricing -->
+    <url>
+        <loc>https://www.task-gator.com/pricing.html</loc>
+        <lastmod>2026-07-09</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.8</priority>
     </url>
     
     <!-- Privacy Policy -->
     <url>
         <loc>https://www.task-gator.com/privacy-policy.html</loc>
-        <lastmod>2026-02-20</lastmod>
+        <lastmod>2026-07-09</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.7</priority>
     </url>
@@ -31,7 +39,7 @@
     <!-- Terms of Service -->
     <url>
         <loc>https://www.task-gator.com/terms-of-service.html</loc>
-        <lastmod>2026-02-20</lastmod>
+        <lastmod>2026-07-09</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.7</priority>
     </url>
@@ -39,7 +47,7 @@
     <!-- Account Deletion -->
     <url>
         <loc>https://www.task-gator.com/delete-account.html</loc>
-        <lastmod>2026-02-20</lastmod>
+        <lastmod>2026-07-09</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.6</priority>
     </url>
