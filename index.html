@@ -1,1 +1,726 @@
-taskgator_main.html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskGator — AI-Powered Course Help for Canvas LMS | Never Miss an Assignment</title>
+    <meta name="description" content="TaskGator brings every Canvas assignment into one organized side panel — with an AI assistant grounded in your actual course content. Free to organize, Pro for AI. Works with any Canvas school.">
+    <meta name="keywords" content="Canvas LMS, student planner, Canvas assignment tracker, Canvas LMS Chrome extension, Canvas due date tracker, college coursework manager, homework organizer, Canvas integration, assignment manager, academic planner, Canvas student tool, how to manage Canvas assignments, best Chrome extension for college students">
+    <meta name="author" content="TaskGator LLC">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://www.task-gator.com">
+
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://www.task-gator.com">
+    <meta property="og:title" content="TaskGator — AI-Powered Course Help for Canvas LMS | Never Miss an Assignment">
+    <meta property="og:description" content="AI-powered course help for Canvas LMS. Every assignment in one side panel, plus an AI assistant grounded in your actual course content.">
+    <meta property="og:image" content="https://www.task-gator.com/taskgator-hero.png">
+    <meta property="og:site_name" content="TaskGator">
+
+    <meta property="twitter:card" content="summary_large_image">
+    <meta property="twitter:url" content="https://www.task-gator.com">
+    <meta property="twitter:title" content="TaskGator — AI-Powered Course Help for Canvas LMS | Never Miss an Assignment">
+    <meta property="twitter:description" content="AI-powered course help for Canvas LMS. Every assignment in one side panel, plus an AI assistant grounded in your actual course content.">
+    <meta property="twitter:image" content="https://www.task-gator.com/taskgator-hero.png">
+
+    <meta name="application-name" content="TaskGator">
+    <meta name="theme-color" content="#4CAF50">
+    <meta name="msapplication-TileColor" content="#FFD700">
+
+    <link rel="icon" type="image/png" href="./taskgator-favicon.png">
+    <link rel="shortcut icon" type="image/png" href="./taskgator-favicon.png">
+    <link rel="apple-touch-icon" href="./taskgator-logo.png">
+
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-9YBMSKWESE"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-9YBMSKWESE');
+    </script>
+
+    <script type="application/ld+json">
+        {
+            "@context": "https://schema.org",
+            "@type": "SoftwareApplication",
+            "name": "TaskGator",
+            "alternateName": "TaskGator - Canvas Assignment Manager",
+            "description": "AI-powered course help for Canvas LMS. Every assignment in one organized side panel, plus an AI assistant grounded in your actual course content.",
+            "url": "https://www.task-gator.com",
+            "image": "https://www.task-gator.com/taskgator-hero.png",
+            "logo": "https://www.task-gator.com/taskgator-logo.png",
+            "applicationCategory": "EducationalApplication",
+            "operatingSystem": ["ChromeOS", "Windows", "macOS", "Linux"],
+            "offers": [
+                {
+                    "@type": "Offer",
+                    "name": "Free Chrome Extension",
+                    "price": "0.00",
+                    "priceCurrency": "USD",
+                    "description": "Free Chrome extension for Canvas LMS assignment organization: consolidated side panel, progress tracking, and priority sorting.",
+                    "url": "https://chromewebstore.google.com/detail/nnkcimnfkbgpijdkpmplplammkehebce"
+                },
+                {
+                    "@type": "Offer",
+                    "name": "TaskGator Pro (Monthly)",
+                    "price": "4.99",
+                    "priceCurrency": "USD",
+                    "description": "Unlocks all AI features, including the AI course assistant and discussion parser. Renews automatically until canceled.",
+                    "url": "https://www.task-gator.com/pricing.html"
+                },
+                {
+                    "@type": "Offer",
+                    "name": "TaskGator Pro (Semester)",
+                    "price": "15.99",
+                    "priceCurrency": "USD",
+                    "description": "Four months of TaskGator Pro. Renews automatically until canceled.",
+                    "url": "https://chromewebstore.google.com/detail/nnkcimnfkbgpijdkpmplplammkehebce"
+                }
+            ],
+            "installUrl": "https://chromewebstore.google.com/detail/nnkcimnfkbgpijdkpmplplammkehebce",
+            "downloadUrl": "https://chromewebstore.google.com/detail/nnkcimnfkbgpijdkpmplplammkehebce",
+            "publisher": {
+                "@type": "Organization",
+                "name": "TaskGator LLC",
+                "url": "https://www.task-gator.com",
+                "logo": "https://www.task-gator.com/taskgator-logo.png",
+                "address": {
+                    "@type": "PostalAddress",
+                    "streetAddress": "30 N Gould St Ste N",
+                    "addressLocality": "Sheridan",
+                    "addressRegion": "WY",
+                    "postalCode": "82801",
+                    "addressCountry": "US"
+                },
+                "contactPoint": {
+                    "@type": "ContactPoint",
+                    "email": "support@task-gator.com",
+                    "contactType": "customer service"
+                }
+            },
+            "featureList": [
+                "Canvas LMS Integration",
+                "AI-Powered Assignment Parsing",
+                "AI Assistant for Course Q&A",
+                "Due Date Tracking",
+                "Assignment Aggregation",
+                "Grade and Feedback Viewing",
+                "Course Material Access",
+                "Chrome Side Panel"
+            ],
+            "screenshot": "https://www.task-gator.com/taskgator-hero.png"
+        }
+    </script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header */
+        header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #2d5a27;
+        }
+
+        .logo-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3);
+            border: 3px solid #2E7D32;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #FFD700;
+        }
+
+            .logo-icon img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+            }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+            .nav-links a {
+                text-decoration: none;
+                color: #333;
+                font-weight: 500;
+                transition: color 0.3s ease;
+            }
+
+                .nav-links a:hover {
+                    color: #4CAF50;
+                }
+
+        .cta-button {
+            background: #4CAF50;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 25px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            border: 2px solid #2E7D32;
+        }
+
+            .cta-button:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 8px 25px rgba(76, 175, 80, 0.4);
+                background: #45a049;
+            }
+
+        /* Hero Section */
+        .hero {
+            text-align: center;
+            padding: 4rem 0;
+            color: #2d5a27;
+            background: linear-gradient(135deg, #FFD700 0%, #FFF59D 50%, #FFE082 100%);
+        }
+
+            .hero h1 {
+                font-size: 3.5rem;
+                margin-bottom: 1rem;
+                font-weight: 700;
+                text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+            }
+
+        .hero-subheading {
+            font-size: 1.5rem;
+            font-weight: 500;
+            margin-bottom: 2rem;
+            color: #2E7D32;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+            opacity: 0.8;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            color: #2d5a27;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 3rem;
+        }
+
+        .btn-primary {
+            background: #4CAF50;
+            color: white;
+            padding: 15px 30px;
+            border: 3px solid #2E7D32;
+            border-radius: 30px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #4CAF50;
+            padding: 15px 30px;
+            border: 3px solid #4CAF50;
+            border-radius: 30px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+            .btn-primary:hover, .btn-secondary:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 10px 30px rgba(76, 175, 80, 0.3);
+            }
+
+            .btn-secondary:hover {
+                background: #4CAF50;
+                color: white;
+            }
+
+        .hero-image {
+            max-width: 300px;
+            margin: 0 auto;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0px);
+            }
+
+            50% {
+                transform: translateY(-20px);
+            }
+        }
+
+        /* Features Section */
+        .features {
+            background: white;
+            padding: 5rem 0;
+        }
+
+            .features h2 {
+                text-align: center;
+                font-size: 2.5rem;
+                margin-bottom: 3rem;
+                color: #2d5a27;
+            }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .feature-card {
+            background: #FFF9C4;
+            padding: 2rem;
+            border-radius: 15px;
+            text-align: center;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border: 3px solid #FFD700;
+        }
+
+            .feature-card:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 15px 40px rgba(255, 215, 0, 0.3);
+            }
+
+        .feature-icon {
+            width: 80px;
+            height: 80px;
+            background: #4CAF50;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            font-size: 2rem;
+            color: white;
+            border: 4px solid #2E7D32;
+        }
+
+        .feature-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: #2d5a27;
+        }
+
+        .feature-card p {
+            color: #666;
+            line-height: 1.6;
+        }
+
+        /* FAQ Section */
+        .faq {
+            background: white;
+            padding: 5rem 0;
+        }
+
+            .faq h2 {
+                text-align: center;
+                font-size: 2.5rem;
+                margin-bottom: 3rem;
+                color: #2d5a27;
+            }
+
+        .faq-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .faq-item {
+            background: #FFF9C4;
+            padding: 2rem;
+            border-radius: 15px;
+            border: 3px solid #FFD700;
+        }
+
+            .faq-item h3 {
+                font-size: 1.3rem;
+                margin-bottom: 1rem;
+                color: #2d5a27;
+            }
+
+            .faq-item p, .faq-item ul {
+                color: #666;
+                line-height: 1.6;
+            }
+
+        /* Download Section */
+        .download {
+            background: linear-gradient(135deg, #4CAF50 0%, #2E7D32 100%);
+            padding: 4rem 0;
+            text-align: center;
+            color: white;
+        }
+
+            .download h2 {
+                font-size: 2.5rem;
+                margin-bottom: 1rem;
+            }
+
+            .download p {
+                font-size: 1.2rem;
+                margin-bottom: 2rem;
+                opacity: 0.9;
+            }
+
+        .download-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .download-btn {
+            background: white;
+            color: #4CAF50;
+            padding: 15px 25px;
+            border: 3px solid #FFD700;
+            border-radius: 15px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+            .download-btn:hover {
+                background: #FFD700;
+                transform: translateY(-3px);
+                box-shadow: 0 8px 25px rgba(255, 215, 0, 0.3);
+            }
+
+        /* Footer */
+        footer {
+            background: #2d5a27;
+            color: white;
+            padding: 3rem 0 1rem;
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .footer-section h3 {
+            margin-bottom: 1rem;
+            color: #FFD700;
+        }
+
+        .footer-section ul {
+            list-style: none;
+        }
+
+            .footer-section ul li {
+                margin-bottom: 0.5rem;
+            }
+
+                .footer-section ul li a {
+                    color: #ccc;
+                    text-decoration: none;
+                    transition: color 0.3s ease;
+                }
+
+                    .footer-section ul li a:hover {
+                        color: #FFD700;
+                    }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 2rem;
+            border-top: 1px solid #FFD700;
+            color: #ccc;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+
+            .hero h1 {
+                font-size: 2.8rem;
+            }
+
+            .hero p {
+                font-size: 1.1rem;
+            }
+
+            .hero-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .faq-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .faq-item {
+                padding: 1.5rem;
+            }
+        }
+    
+        .tag-pro, .tag-soon { display:inline-block; font-size:0.62em; font-weight:800; letter-spacing:0.06em; vertical-align:middle; border-radius:999px; padding:2px 9px; margin-left:6px; }
+        .tag-pro { background:#2E7D32; color:#fff; }
+        .tag-soon { background:#FFF9C4; color:#8a6d00; border:1px solid #FFD700; }
+        .feature-card--soon { opacity:0.92; border-style:dashed; }
+    </style>
+</head>
+<body>
+    <header>
+        <nav class="container">
+            <div class="logo">
+                <div class="logo-icon">
+                    <img src="./taskgator-logo.png" alt="TaskGator Logo" style="width: 100%; height: 100%; border-radius: 8px;">
+                </div>
+                <span>TaskGator</span>
+            </div>
+            <ul class="nav-links">
+                <li><a href="#features">Features</a></li>
+                <li><a href="#faq">FAQ</a></li>
+                <li><a href="https://chromewebstore.google.com/detail/nnkcimnfkbgpijdkpmplplammkehebce?utm_source=item-share-cb" target="_blank" rel="noopener">Install</a></li>
+                <li><a href="#contact">Contact</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <section class="hero">
+        <div class="container">
+            <h1>Never Miss an Assignment Again</h1>
+            <p class="hero-subheading">AI-powered course help for Canvas LMS</p>
+            <p>TaskGator consolidates all your assignments from multiple classes into one organized list, helping you reduce stress and stay in control of your academic life — with an AI assistant that actually knows your courses.</p>
+
+            <div class="hero-buttons">
+                <a href="https://chromewebstore.google.com/detail/nnkcimnfkbgpijdkpmplplammkehebce?utm_source=item-share-cb" target="_blank" rel="noopener" class="btn-primary">Add to Chrome — Free</a>
+                <a href="#features" class="btn-secondary">Learn More</a>
+            </div>
+
+            <div class="hero-image">
+                <img src="./taskgator-hero.png" alt="TaskGator Mascot with Clipboard" style="max-width: 100%; height: auto; animation: float 3s ease-in-out infinite;">
+            </div>
+        </div>
+    </section>
+
+    <section id="features" class="features">
+        <div class="container">
+            <h2>Built for how students actually use Canvas</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">&#128172;</div>
+                    <h3>Ask AI About Your Courses <span class="tag-pro">PRO</span></h3>
+                    <p>Chat with an AI assistant that knows your syllabus, assignments, and course files. It answers from your actual course content &mdash; and tells you honestly when it doesn&rsquo;t know, instead of guessing.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">&#129302;</div>
+                    <h3>AI-Powered Canvas Discussion Parser <span class="tag-pro">PRO</span></h3>
+                    <p>Advanced AI analyzes Canvas discussion requirements, helping you understand exactly what's needed to earn full credit, separating initial posts from replies.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">&#128203;</div>
+                    <h3>All Canvas Assignments in One Place</h3>
+                    <p>No more scrolling through different classes. TaskGator brings all your Canvas assignments together in a single, organized view so nothing gets missed.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">&#128202;</div>
+                    <h3>Track Your Progress</h3>
+                    <p>Visual indicators show you what's started, in progress, and complete &mdash; so you can see at a glance what still needs your attention.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">&#127919;</div>
+                    <h3>Priority Sorting</h3>
+                    <p>Automatically sorts assignments by due date and importance, helping you focus on what matters most across all your classes.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">&#129513;</div>
+                    <h3>Chrome Side Panel</h3>
+                    <p>TaskGator runs right alongside your Canvas pages. No new tabs, no separate windows &mdash; your assignments are always one click away.</p>
+                </div>
+                <div class="feature-card feature-card--soon">
+                    <div class="feature-icon">&#128196;</div>
+                    <h3>TL;DR Briefs <span class="tag-soon">COMING SOON</span></h3>
+                    <p>Source-backed assignment summaries injected right into Canvas. Every bullet traces to your professor's own words &mdash; or it doesn't render.</p>
+                </div>
+                <div class="feature-card feature-card--soon">
+                    <div class="feature-icon">&#128225;</div>
+                    <h3>Change Radar <span class="tag-soon">COMING THIS FALL</span></h3>
+                    <p>See exactly what changed in your courses since you last looked &mdash; due dates, instructions, rubrics, new files.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="faq" class="faq">
+        <div class="container">
+            <h2>Frequently Asked Questions</h2>
+            <div class="faq-grid">
+                <div class="faq-item">
+                    <h3>What is TaskGator?</h3>
+                    <p>TaskGator is a Chrome extension that consolidates all your Canvas LMS assignments, grades, due dates, and instructor feedback into a single side panel view &mdash; with an optional AI assistant, TaskGator Pro, that answers questions grounded in your actual course content.</p>
+                </div>
+                <div class="faq-item">
+                    <h3>Is TaskGator free?</h3>
+                    <p>The core assignment manager &mdash; the consolidated side panel, progress tracking, and priority sorting &mdash; is free. AI features are part of <strong>TaskGator Pro</strong>: $4.99/month or $15.99 per semester. Subscriptions renew automatically until you cancel, and canceling keeps Pro active through the end of your current term.</p>
+                </div>
+                <div class="faq-item">
+                    <h3>How do I get TaskGator?</h3>
+                    <p>Install TaskGator for free from the <a href="https://chromewebstore.google.com/detail/nnkcimnfkbgpijdkpmplplammkehebce?utm_source=item-share-cb" target="_blank" rel="noopener" style="color: #4CAF50; font-weight: bold;">Chrome Web Store</a>. It works with any school that uses Canvas LMS — no setup required from your university. Just install, log into Canvas, and TaskGator automatically syncs your courses.</p>
+                </div>
+                <div class="faq-item">
+                    <h3>Does my school need to approve TaskGator?</h3>
+                    <p>No. TaskGator uses your browser's existing Canvas session — the same login you already use to access Canvas. It doesn't require API keys, OAuth tokens, or any setup from your school's IT department.</p>
+                </div>
+                <div class="faq-item">
+                    <h3>Which schools does TaskGator work with?</h3>
+                    <p>TaskGator works with any institution that uses Canvas LMS (*.instructure.com). Whether your school is university.instructure.com or college.instructure.com, TaskGator detects it automatically.</p>
+                </div>
+                <div class="faq-item">
+                    <h3>How does the AI work?</h3>
+                    <p>TaskGator uses two types of AI. On-device AI (Chrome's built-in Gemini Nano) parses assignment requirements locally — no data leaves your device. The AI Assistant, which lets you ask questions about your courses, uses cloud AI processing via OpenAI's API through our secure backend. Cloud processing is ephemeral and OpenAI does not use your data for model training. And when TaskGator doesn't have the answer in your course content, it says so &mdash; it won't guess.</p>
+                </div>
+                <div class="faq-item">
+                    <h3>Is my Canvas data secure?</h3>
+                    <p>Yes. TaskGator never sees your Canvas password — it uses your browser's existing session cookies. Course data cached locally is AES-256 encrypted. Data stored in our backend is limited to professor-created instructional content (syllabi, assignment descriptions) — not your personal submissions or grades. See our <a href="./privacy-policy.html" style="color: #4CAF50;">Privacy Policy</a> for full details.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="install" class="download">
+        <div class="container">
+            <h2>Add TaskGator to Chrome — Free</h2>
+            <p>Install TaskGator from the Chrome Web Store and start managing your Canvas assignments in seconds. Works with any Canvas institution, no setup required.</p>
+            <div class="download-buttons">
+                <a href="https://chromewebstore.google.com/detail/nnkcimnfkbgpijdkpmplplammkehebce?utm_source=item-share-cb" target="_blank" rel="noopener" class="download-btn">
+                    <span style="font-size: 1.5rem;">🧩</span>
+                    Add to Chrome — Free
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <footer id="contact">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>TaskGator</h3>
+                    <p>AI-powered course help for Canvas LMS &mdash; never miss a deadline again.</p>
+                </div>
+                <div class="footer-section">
+                    <h3>Quick Links</h3>
+                    <ul>
+                        <li><a href="#features">Features</a></li>
+                        <li><a href="#faq">FAQ</a></li>
+                        <li><a href="https://chromewebstore.google.com/detail/nnkcimnfkbgpijdkpmplplammkehebce?utm_source=item-share-cb" target="_blank" rel="noopener">Install</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3>Support</h3>
+                    <ul>
+                        <li><a href="mailto:support@task-gator.com">Contact Us: support@task-gator.com</a></li>
+                        <li><a href="./privacy-policy.html">Privacy Policy</a></li>
+                        <li><a href="./terms-of-service.html">Terms of Service</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2025–2026 TaskGator LLC. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Smooth scrolling for navigation links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Add scroll effect to header
+        window.addEventListener('scroll', function () {
+            const header = document.querySelector('header');
+            if (window.scrollY > 100) {
+                header.style.background = 'rgba(255, 255, 255, 0.98)';
+            } else {
+                header.style.background = 'rgba(255, 255, 255, 0.95)';
+            }
+        });
+    </script>
+</body>
+</html>

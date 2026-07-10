@@ -293,7 +293,7 @@
     <main class="container">
         <div class="main-content">
             <h1 class="page-title">Privacy Policy</h1>
-            <div class="last-updated">Last Updated: February 22, 2026 (v3.0.0)</div>
+            <div class="last-updated">Last Updated: July 9, 2026 (v4.0.0)</div>
 
             <div class="section">
                 <p>Welcome to TaskGator. We are committed to protecting your privacy and handling your data in an open and transparent manner. This Privacy Policy outlines how TaskGator LLC ("we," "us," or "our") collects, uses, secures, and shares information from users of our TaskGator Chrome browser extension (the "App" or "Extension").</p>
@@ -357,7 +357,7 @@
                     <li><strong>Canvas Credential Storage:</strong> The extension does not store Canvas passwords, API tokens, or other Canvas authentication credentials. It accesses Canvas data through your browser's active session cookies.</li>
                     <li><strong>TaskGator Account Session:</strong> Your TaskGator account session (Supabase authentication token) is stored in Chrome's OS-encrypted extension storage (<code>chrome.storage.local</code>) to maintain your login between browser sessions. This token is cleared when you sign out of TaskGator.</li>
                     <li><strong>Encrypted Local Storage:</strong> Canvas data accessed through the extension is stored <strong>locally within your browser</strong> in an AES-256 encrypted database (IndexedDB). This data never leaves your device or is sent to external servers, except for the specific AI processing flows described in Section 4. The encryption key is derived per-user and stored in Chrome's OS-encrypted extension storage. When you sign out of TaskGator or uninstall the extension, all locally stored data is deleted.</li>
-                    <li><strong>Background Data Refresh:</strong> The extension periodically checks Canvas for updated grades and assignment changes (approximately every 2 minutes) while your browser is open. This polling uses your existing Canvas session and occurs only when you have an active Canvas tab. No data from these background checks is sent to external servers.</li>
+                    <li><strong>Background Data Refresh:</strong> The extension periodically checks Canvas for updated grades and assignment changes (approximately every 10 minutes) while your browser is open. This polling uses your existing Canvas session and occurs only when you have an active Canvas tab. No data from these background checks is sent to external servers.</li>
                 </ul>
             </div>
 
@@ -429,7 +429,7 @@
                     <li><strong>sidePanel:</strong> Displays TaskGator as a Chrome side panel alongside Canvas pages.</li>
                     <li><strong>tabs:</strong> Detects which browser tab contains your active Canvas session to sync data correctly.</li>
                     <li><strong>storage:</strong> Persists extension state (such as Canvas connection status and your TaskGator account session) within Chrome's OS-encrypted extension storage.</li>
-                    <li><strong>alarms:</strong> Enables periodic background refresh of assignment data (approximately every 2 minutes) to keep information current.</li>
+                    <li><strong>alarms:</strong> Enables periodic background refresh of assignment data (approximately every 10 minutes) to keep information current.</li>
                     <li><strong>scripting:</strong> Re-injects the content script when the extension updates, ensuring uninterrupted service.</li>
                     <li><strong>Host Permission — *.instructure.com:</strong> Required because Canvas LMS uses institution-specific subdomains. There is no single Canvas domain; each school has its own (e.g., university.instructure.com).</li>
                     <li><strong>Host Permission — *.inscloudgate.net and *.canvas-user-content.com:</strong> These are Canvas's file delivery CDN domains, used when downloading course materials such as PDFs and assignment attachments.</li>
@@ -484,6 +484,7 @@
                     <li><strong>User Account Data:</strong> Retained until you request account deletion.</li>
                     <li><strong>Course Content Chunks and Embeddings (Server):</strong> Updated during each course sync. Content for deselected courses is automatically removed after 6 months of inactivity. All content is immediately deleted when you delete your account.</li>
                     <li><strong>AI Assistant Conversations (Server):</strong> Retained until you delete them or until 6 months of inactivity, whichever comes first. Inactive conversations are automatically removed. Manually deleted conversations are removed from your view immediately and permanently deleted within 30 days.</li>
+                    <li><strong>AI Query Analytics (Server):</strong> Performance metadata for AI queries (response time, token usage, cost, success/failure status) is automatically removed after 6 months. Question text is stored as part of conversation history and follows the conversation retention rules above.</li>
                     <li><strong>Cached Data (Local):</strong> Canvas data cached in the extension's encrypted local database is re-fetched from Canvas when older than 1 hour. All cached data is cleared when you sign out or uninstall the extension.</li>
                     <li><strong>Parsed Content Cache (Local):</strong> Locally cached assignment parsing data is automatically pruned after 180 days.</li>
                 </ul>
@@ -517,32 +518,11 @@
             </div>
 
             <div class="section">
-                <h2>9. Pilot Program Addendum</h2>
-                <p><strong>Effective for Cohort 1 pilot participants (February–March 2026).</strong> This addendum supplements the Privacy Policy above and applies to users participating in the TaskGator pilot program.</p>
-
-                <h3>Enhanced Usage Analytics During Pilot</h3>
-                <p>During the pilot period, we collect additional usage data beyond standard product analytics to evaluate product performance and inform development decisions. This enhanced data collection includes:</p>
-                <ul>
-                    <li><strong>Onboarding funnel events:</strong> Timestamps for each step of account setup (account creation, Canvas connection, course selection, first content sync, first AI query) to measure activation rates and identify friction points.</li>
-                    <li><strong>AI query metadata:</strong> Per-query metrics including response latency, token usage, cost, success/failure status, error types, and whether the AI could answer the question from available course materials. Query content (your actual questions) is stored as part of conversation history; the metadata described here tracks performance, not content.</li>
-                    <li><strong>Message-level feedback:</strong> Thumbs up/down ratings and optional freeform comments you provide on AI responses, used to measure response quality and identify areas for improvement.</li>
-                    <li><strong>Cache efficiency metrics:</strong> Ratios of cached vs. uncached AI processing to optimize cost and performance.</li>
-                    <li><strong>Error and recovery tracking:</strong> Categorized error events and whether errors were resolved by retry, to improve reliability.</li>
-                </ul>
-                <p>All pilot analytics data is linked to your user account for analysis purposes. No educational content (assignment text, syllabus content, grades) is included in analytics data — only operational metadata as described above.</p>
-
-                <h3>End-of-Pilot Survey</h3>
-                <p>At the conclusion of the pilot, you may be invited to complete a short satisfaction survey (via Google Forms or a similar tool). Survey participation is voluntary. Survey responses are used solely for product improvement and are not shared with third parties.</p>
-
-                <h3>Pilot Duration and Data Retention</h3>
-                <p>The pilot program is time-limited. Upon conclusion of the pilot, your account and data will continue to be governed by this Privacy Policy, including the standard 6-month data retention and automated cleanup described in Section 6. If the product is discontinued after the pilot, all user data will be deleted within 30 days of discontinuation and affected users will be notified.</p>
-
-                <h3>Right to Withdraw</h3>
-                <p>You may withdraw from the pilot at any time by uninstalling the TaskGator extension and requesting account deletion via our <a href="./delete-account.html" style="color: #4CAF50; font-weight: bold;">Account Deletion Request page</a> or by emailing Support@Task-Gator.com. Upon account deletion, all your data — including pilot analytics data — will be permanently removed in accordance with Section 6.</p>
-            </div>
-
-            <div class="section">
-                <h2>10. Contact Us</h2>
+                <h2>9. Payments</h2>
+            <p>TaskGator uses Stripe, Inc. as our payment processor for TaskGator Pro subscriptions. When you subscribe, your payment details are provided directly to Stripe; TaskGator never receives or stores your full card number. Stripe processes your payment information in accordance with its own privacy policy.</p>
+            <p>We store your subscription status, plan, and billing history linked to your account so we can provide the features you paid for and comply with our financial record-keeping obligations.</p>
+            <p><em>This section supersedes the former Pilot Program Addendum, which applied only to Cohort 1 pilot participants (February&ndash;March 2026) and is no longer in effect.</em></p>
+            <h2>10. Contact Us</h2>
                 <p>If you have any questions about this Privacy Policy, please contact us:</p>
 
                 <div class="contact-info">
