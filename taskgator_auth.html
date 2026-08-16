@@ -82,6 +82,12 @@
                     <label for="reset-email">Email</label>
                     <input type="email" id="reset-email" name="email" required placeholder="you@example.com">
                     <div class="error-message" id="reset-error"></div>
+                    <!-- N-10b: the success branch has always called showMessage('reset-success'),
+                         but this element did not exist, so the call threw and the handler's own
+                         catch rendered "Network error" on a SUCCESSFUL send. Wording is
+                         enumeration-safe on purpose: /auth/v1/recover returns 200 for an address
+                         with no account, so this must not imply the address was found. -->
+                    <div class="success-message" id="reset-success" style="display: none;">If an account exists for that address, a reset link is on its way. Check your inbox, and your spam folder.</div>
                     <button type="submit" class="submit-button btn btn-primary" id="reset-submit">Send reset link</button>
                 </form>
             </div>
@@ -94,7 +100,10 @@
                     <label for="confirm-password">Confirm password</label>
                     <input type="password" id="confirm-password" name="confirmPassword" required placeholder="Re-enter new password">
                     <div class="error-message" id="change-error"></div>
-                    <div class="success-message" id="change-success" style="display: none;"></div>
+                    <!-- N-10e: this block was shown on success but was EMPTY, so a student who had
+                         just changed their password saw a wordless green box. Nothing in the script
+                         writes text into it, so the copy lives here. -->
+                    <div class="success-message" id="change-success" style="display: none;">Password updated. You can now sign in to TaskGator with your new password.</div>
                     <button type="submit" class="submit-button btn btn-primary" id="change-submit">Update password</button>
                 </form>
             </div>
