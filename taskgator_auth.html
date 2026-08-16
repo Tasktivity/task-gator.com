@@ -435,7 +435,15 @@
                 if (response.ok) {
                     // Success
                     showMessage('change-success');
-                    
+
+                    // N-10f: the button is deliberately left DISABLED on success — that is correct,
+                    // it blocks a double submit — but its label was still the transient "Updating...",
+                    // so the card said "done" (green box) and "in progress" (button) at the same time.
+                    // Resolve the label here, as the success block renders. The finally clause below
+                    // restores a label only when #change-success is hidden, i.e. on the failure path,
+                    // so this value survives and the disabled state is left exactly as it was.
+                    submitButton.textContent = 'Password updated';
+
                     // Clear stored tokens
                     window.sessionStorage.removeItem('recovery_access_token');
                     window.sessionStorage.removeItem('recovery_refresh_token');
