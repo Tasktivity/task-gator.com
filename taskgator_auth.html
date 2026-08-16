@@ -35,6 +35,8 @@
                     padding: .8rem .9rem; margin: .8rem 0; font-size: .92rem; color: var(--tg-text); }
         .tip-box { background: rgba(46,125,50,.08); border: 1px solid rgba(46,125,50,.3); border-radius: var(--tg-r-s);
                    padding: .8rem .9rem; margin: .8rem 0; font-size: .92rem; color: var(--tg-text); text-align: left; }
+        /* Multi-sentence instructions read better ranged left; the card centres by default. */
+        #confirm-next-steps { text-align: left; }
         .auth-card form { text-align: left; margin-top: .6rem; }
         .auth-card label { display: block; font-weight: 600; font-size: .88rem; color: var(--tg-text); margin: .8rem 0 .3rem; }
         .auth-card input { width: 100%; padding: 12px 14px; font: 400 15px var(--body); color: var(--tg-text);
@@ -58,14 +60,19 @@
             </div>
             <div class="mascot-image"><img src="./taskgator-auth.png" alt="TaskGator mascot at a laptop"></div>
 
+            <!-- Every block below starts hidden. The two render helpers in the script
+                 (renderConfirmSuccess / renderConfirmFailure) clear the card and then
+                 show only the blocks belonging to their own outcome, so a block can
+                 never be inherited by the branch that did not ask for it. -->
             <div id="confirm-signup-container" style="display: none;">
-                <div class="success-message" id="confirm-success" style="display: block;">
+                <div class="success-message" id="confirm-success" style="display: none;">
                     <h1>Email confirmed!</h1>
                     <p>You can now sign in to TaskGator.</p>
                 </div>
-                <div class="error-message" id="confirm-error" style="display: none;">Failed to confirm your email. Please try again or contact support.</div>
-                <div class="info-box" id="confirm-info">Thank you for confirming your email address.</div>
-                <div class="tip-box"><strong>Using the Chrome extension?</strong> Return to your Canvas tab and click the TaskGator icon in Chrome to sign in.</div>
+                <div class="error-message" id="confirm-error" style="display: none;">We could not confirm your email address.</div>
+                <div class="info-box" id="confirm-info" style="display: none;">Thank you for confirming your email address.</div>
+                <div class="tip-box" id="confirm-tip" style="display: none;"><strong>Using the Chrome extension?</strong> Return to your Canvas tab and click the TaskGator icon in Chrome to sign in.</div>
+                <div class="info-box" id="confirm-next-steps" style="display: none;"></div>
             </div>
 
             <div id="reset-form-container" style="display: none;">
@@ -101,10 +108,69 @@
         // TODO: Replace with your actual Supabase anon key from your project settings
         const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9pZmZtdXFheGNicm1xaWx2ZnJzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDg0Nzg5MTYsImV4cCI6MjA2NDA1NDkxNn0.Fxn65ppz7nRKRNWzkkXXQ3BXJDRsEZMrFyzGXYF4-GU';
 
+        // Must list EVERY message class this card can render. .info-box and .tip-box
+        // were missing, so the signup FAILURE path — which calls hideAllMessages()
+        // before showing the red error — still rendered "Thank you for confirming
+        // your email address." and "…click the TaskGator icon in Chrome to sign in."
+        // on top of it. The student was told it had worked when it had not (N-10).
+        // Any new message class added to this card must be added here too.
         function hideAllMessages() {
-            document.querySelectorAll('.success-message, .error-message').forEach(msg => {
+            document.querySelectorAll('.success-message, .error-message, .info-box, .tip-box').forEach(msg => {
                 msg.style.display = 'none';
             });
+        }
+
+        // --- Signup-confirmation outcomes -------------------------------------
+        // Exactly one of these runs per page load, and each one clears the card
+        // before showing its own blocks, so success copy cannot survive into the
+        // failure render (or vice versa).
+
+        function renderConfirmSuccess() {
+            document.getElementById('confirm-signup-container').style.display = 'block';
+            hideAllMessages();
+            showMessage('confirm-success');
+            showMessage('confirm-info');
+            showMessage('confirm-tip');
+        }
+
+        // `errorData` is GoTrue's parsed response body, or null when the request
+        // never produced one (network failure, or a body that would not parse).
+        function renderConfirmFailure(errorData) {
+            document.getElementById('confirm-signup-container').style.display = 'block';
+            hideAllMessages();
+
+            // The only failure signal this page can read is GoTrue's response body.
+            // Verified against production /auth/v1/verify on 2026-08-16: a genuinely
+            // expired link and a malformed/unknown token return the SAME body —
+            //   {"code":403,"error_code":"otp_expired","msg":"Email link is invalid or has expired"}
+            // GoTrue does not distinguish the two, so this copy must not claim
+            // "expired" on its own. It says exactly what the payload supports:
+            // invalid OR expired. A null payload claims neither.
+            const linkRejected = !!errorData && errorData.error_code === 'otp_expired';
+
+            const errorEl = document.getElementById('confirm-error');
+            const nextEl = document.getElementById('confirm-next-steps');
+
+            if (linkRejected) {
+                errorEl.textContent = 'This confirmation link is invalid or has expired. '
+                    + 'Your email address has not been confirmed yet.';
+                nextEl.innerHTML = '<strong>What to do next:</strong> confirmation links stop working '
+                    + 'a short time after they are sent, so this one needs replacing. Open the TaskGator '
+                    + 'extension and start sign-up again with the same email address to request a fresh '
+                    + 'link, then open that link as soon as it arrives. Still stuck? Email '
+                    + '<a href="mailto:support@task-gator.com">support@task-gator.com</a>.';
+            } else {
+                errorEl.textContent = 'We could not confirm your email address just now. '
+                    + 'It has not been confirmed yet.';
+                nextEl.innerHTML = '<strong>What to do next:</strong> check your internet connection and '
+                    + 'open the link in your confirmation email again. If it still fails, open the '
+                    + 'TaskGator extension and start sign-up again with the same email address to request '
+                    + 'a fresh link, or email '
+                    + '<a href="mailto:support@task-gator.com">support@task-gator.com</a>.';
+            }
+
+            showMessage('confirm-error');
+            showMessage('confirm-next-steps');
         }
 
         function showMessage(messageId, show = true) {
@@ -162,7 +228,7 @@
                     
                     if (response.ok) {
                         const data = await response.json();
-                        document.getElementById('confirm-signup-container').style.display = 'block';
+                        renderConfirmSuccess();
 
                         // Try to redirect to mobile app (won't work for extension users)
                         // Extension users will see the instructions box instead
@@ -183,15 +249,13 @@
                     } else {
                         const errorData = await response.json();
                         console.error('Signup verification failed:', errorData);
-                        document.getElementById('confirm-signup-container').style.display = 'block';
-                        hideAllMessages();
-                        showMessage('confirm-error');
+                        renderConfirmFailure(errorData);
                     }
                 } catch (error) {
+                    // Reached by a network failure, or by response.json() on a body
+                    // that will not parse. No payload ⇒ no expiry claim.
                     console.error('Verification error:', error);
-                    document.getElementById('confirm-signup-container').style.display = 'block';
-                    hideAllMessages();
-                    showMessage('confirm-error');
+                    renderConfirmFailure(null);
                 }
                 
             } else if (params.type === 'recovery' && params.token_hash) {
