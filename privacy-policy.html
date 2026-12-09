@@ -66,7 +66,7 @@ footer a,.site-footer a{color:var(--tg-secondary);text-decoration:underline;text
     <main class="container">
         <div class="main-content">
             <h1 class="page-title">Privacy Policy</h1>
-            <div class="last-updated">Last Updated: July 9, 2026 (v4.0.0)</div>
+            <div class="last-updated">Last Updated: [date of publication] (v5.0.0)</div>
 
             <div class="section">
                 <p>Welcome to TaskGator. We are committed to protecting your privacy and handling your data in an open and transparent manner. This Privacy Policy outlines how TaskGator LLC ("we," "us," or "our") collects, uses, secures, and shares information from users of our TaskGator Chrome browser extension (the "App" or "Extension").</p>
@@ -125,12 +125,14 @@ footer a,.site-footer a{color:var(--tg-secondary);text-decoration:underline;text
                 <h3>E. Chrome Extension Data Access:</h3>
                 <p>The TaskGator Chrome browser extension accesses your Canvas data as follows:</p>
                 <ul>
-                    <li><strong>Session-Based Authentication:</strong> The extension uses your browser's existing Canvas LMS session cookies to access your Canvas data. It does <strong>not</strong> collect, store, or transmit your Canvas password or other Canvas credentials.</li>
-                    <li><strong>Content Script Relay:</strong> The extension injects a content script into Canvas pages (*.instructure.com) that relays API requests using your browser's authenticated session. This is necessary because Canvas LMS is deployed on institution-specific subdomains (e.g., university.instructure.com).</li>
-                    <li><strong>Canvas Credential Storage:</strong> The extension does not store Canvas passwords, API tokens, or other Canvas authentication credentials. It accesses Canvas data through your browser's active session cookies.</li>
-                    <li><strong>TaskGator Account Session:</strong> Your TaskGator account session (Supabase authentication token) is stored in Chrome's OS-encrypted extension storage (<code>chrome.storage.local</code>) to maintain your login between browser sessions. This token is cleared when you sign out of TaskGator.</li>
-                    <li><strong>Encrypted Local Storage:</strong> Canvas data accessed through the extension is stored <strong>locally within your browser</strong> in an AES-256 encrypted database (IndexedDB). This data never leaves your device or is sent to external servers, except for the specific AI processing flows described in Section 4. The encryption key is derived per-user and stored in Chrome's OS-encrypted extension storage. When you sign out of TaskGator or uninstall the extension, all locally stored data is deleted.</li>
-                    <li><strong>Background Data Refresh:</strong> The extension periodically checks Canvas for updated grades and assignment changes (approximately every 10 minutes) while your browser is open. This polling uses your existing Canvas session and occurs only when you have an active Canvas tab. No data from these background checks is sent to external servers.</li>
+                    <li><strong>Session-Based Authentication:</strong> The extension uses your browser's existing Canvas LMS session cookies to access your Canvas data.
+                        <p>TaskGator never asks for, sees or stores your Canvas password. So that a course sync can finish on our servers, even after you close Chrome, the extension sends the session cookies for your school's Canvas site to TaskGator, encrypted so that only TaskGator's sync service can read them. We use them only to read your course content from Canvas for you. A stored copy expires 24 hours after it is sent, and expired copies are deleted every hour. Deleting your account deletes them.</p>
+                        <p>A sync job or a deletion snapshot can keep a separate encrypted copy for longer, as explained in Section 6.</p></li>
+                    <li><strong>Content Script Relay:</strong> The extension injects a content script into Canvas pages (*.instructure.com) that relays API requests using your browser's authenticated session. The extension can also read course files directly using your Canvas session.</li>
+                    <li><strong>Canvas Credential Storage:</strong> It accesses Canvas data through your browser's active session cookies. When the extension sends cookies for a sync, it encrypts all the cookies Chrome returns for your school’s Canvas URL using AES-256-GCM before sending them to Supabase.</li>
+                    <li><strong>TaskGator Account Session:</strong> The extension saves your TaskGator sign-in token in local Chrome storage to keep you signed in between browser sessions. This token is cleared when you sign out of TaskGator.</li>
+                    <li><strong>Encrypted Local Storage:</strong> The extension keeps an encrypted copy of your assignments in your browser. A course sync can also send assignment details and course files to TaskGator’s servers. Signing out clears the TaskGator data stored in your browser. A copy of your Canvas session cookies already on our servers stays until it expires.</li>
+                    <li><strong>Background Data Refresh:</strong> The extension periodically checks Canvas for updated grades and assignment changes (approximately every 10 minutes) while your browser is open. The extension can check for course changes using your Canvas session even when you have no Canvas tab open. If a check finds a change, it can send the changed course material or a record of a deletion to TaskGator’s servers to start a sync.</li>
                 </ul>
             </div>
 
@@ -160,7 +162,7 @@ footer a,.site-footer a{color:var(--tg-secondary);text-decoration:underline;text
                 </ul>
 
                 <div class="highlight">
-                    <p><strong>Educational Data:</strong> TaskGator is a student-initiated tool that accesses course materials through your browser's authenticated Canvas session. TaskGator is not affiliated with or authorized by your educational institution. We process only instructor-published course materials (syllabi, assignments, announcements) — not individual student grades, submissions, or records from other students. Student data is never sold, used for advertising, or shared for purposes unrelated to the Extension's educational functionality.</p>
+                    <p><strong>Educational Data:</strong> TaskGator is a student-initiated tool that accesses course materials through your browser's authenticated Canvas session. TaskGator is not affiliated with or authorized by your educational institution. When TaskGator syncs an assignment, the details can include your grade, score and submission status alongside the instructor’s materials. Student data is never sold, used for advertising, or shared for purposes unrelated to the Extension's educational functionality.</p>
                 </div>
             </div>
 
@@ -190,7 +192,7 @@ footer a,.site-footer a{color:var(--tg-secondary);text-decoration:underline;text
                 <h3>4.C. Course Content Storage for AI Features</h3>
                 <div class="highlight">
                     <p><strong>How It Works:</strong> To power the AI Assistant's ability to answer questions about your courses, instructional content from your synced courses (syllabi, assignment descriptions, rubrics, course pages, announcements, and other professor-created materials) is extracted, split into text chunks, and stored in our Supabase database along with vector embeddings for semantic search.</p>
-                    <p>This content is <strong>course-wide instructional material created by professors and institutions</strong> — it does not include individual student submissions, grades, or personal academic records. Stored content is updated during each course sync. Content for courses you deselect is no longer updated and is automatically removed after 6 months of inactivity. All content is immediately deleted when you delete your account.</p>
+                    <p>TaskGator stores instructional text such as assignment descriptions and syllabus text. Assignment details sent during sync can also include your grade, score and submission status. Stored content is updated during each course sync. Content for courses you deselect is no longer updated and is automatically removed after 6 months of inactivity. Deleting your account removes its active course records. A recovery snapshot can still contain course materials as described in Section 6.</p>
                     <p><strong>Data Handling and Training:</strong> Your data is not used to train AI models. Vector embeddings are generated by sending course content to <strong>OpenAI's Embeddings API</strong>. OpenAI does not use API inputs for model training. See <a href="https://openai.com/enterprise-privacy/">OpenAI's API Data Usage Policy</a>.</p>
                 </div>
             </div>
@@ -201,7 +203,8 @@ footer a,.site-footer a{color:var(--tg-secondary);text-decoration:underline;text
                 <ul>
                     <li><strong>sidePanel:</strong> Displays TaskGator as a Chrome side panel alongside Canvas pages.</li>
                     <li><strong>tabs:</strong> Detects which browser tab contains your active Canvas session to sync data correctly.</li>
-                    <li><strong>storage:</strong> Persists extension state (such as Canvas connection status and your TaskGator account session) within Chrome's OS-encrypted extension storage.</li>
+                    <li><strong>storage:</strong> Saves extension settings and your TaskGator account session in Chrome.</li>
+                    <li><strong>cookies:</strong> Reads the cookies for your school’s Canvas URL so TaskGator can finish syncing your course.</li>
                     <li><strong>alarms:</strong> Enables periodic background refresh of assignment data (approximately every 10 minutes) to keep information current.</li>
                     <li><strong>scripting:</strong> Re-injects the content script when the extension updates, ensuring uninterrupted service.</li>
                     <li><strong>Host Permission — *.instructure.com:</strong> Required because Canvas LMS uses institution-specific subdomains. There is no single Canvas domain; each school has its own (e.g., university.instructure.com).</li>
@@ -215,10 +218,11 @@ footer a,.site-footer a{color:var(--tg-secondary);text-decoration:underline;text
                 <p>TaskGator does <strong>not</strong> sell user data and does <strong>not</strong> use data for advertising purposes. We share data only with the following service providers, solely to deliver the Extension's functionality:</p>
                 <ul>
                     <li><strong>Supabase (AWS infrastructure):</strong> Cloud database and edge functions for user accounts, data synchronization, course content storage, AI Assistant chat processing, and AI image text extraction.</li>
+                    <li><strong>Railway:</strong> Hosts the TaskGator sync service that can decrypt your Canvas cookies and use them to retrieve course materials for you.</li>
                     <li><strong>OpenAI (via Supabase edge functions):</strong> All AI features — including the AI Assistant, assignment parsing, image text extraction, and content embedding — are processed by OpenAI's API. Our Supabase edge functions forward requests to api.openai.com. We configure all API calls with <code>store: false</code>, which prevents OpenAI from retaining your data beyond the immediate processing of each request. OpenAI does not use API inputs for model training. See <a href="https://openai.com/enterprise-privacy/">OpenAI's API Data Usage Policy</a>.</li>
                 </ul>
                 <p>We may change or add AI processing providers in the future. If we do, the updated provider(s) will be disclosed in this Privacy Policy before the change takes effect, and all providers will be held to equivalent or stronger data protection standards (no training on user data, no retention beyond immediate processing).</p>
-                <p>Canvas data accessed via the extension is stored locally in an AES-256 encrypted database within your browser. It is not sent to external servers except for the specific AI processing flows described in Sections 4.A, 4.B, and 4.C above.</p>
+                <p>TaskGator encrypts the assignment cache in your browser. During a course sync, Supabase can also receive course materials and an encrypted copy of your Canvas cookies.</p>
             </div>
 
             <div class="section">
@@ -227,16 +231,16 @@ footer a,.site-footer a{color:var(--tg-secondary);text-decoration:underline;text
 
                 <h3>Storage Locations:</h3>
                 <ul>
-                    <li><strong>In Your Browser:</strong> Course data is cached in an AES-256 encrypted local database (IndexedDB) within your browser for performance. The encryption key is derived per-user and stored in Chrome's OS-encrypted extension storage.</li>
+                    <li><strong>In Your Browser:</strong> Course data is cached in an AES-256 encrypted local database (IndexedDB) within your browser for performance. The extension generates a separate encryption key for each TaskGator user and saves it in local extension storage.</li>
                     <li><strong>On Our Servers:</strong> Your user profile, account settings, AI Assistant conversation history, course content chunks (for AI features), and usage analytics are stored on secure cloud servers provided by Supabase (using AWS infrastructure), located in the United States.</li>
                 </ul>
 
                 <h3>Security Measures:</h3>
                 <ul>
                     <li><strong>Encryption in Transit:</strong> All communication between the Extension and our servers is encrypted using HTTPS/TLS.</li>
-                    <li><strong>Encryption at Rest:</strong> Local data is encrypted using AES-256 with per-user encryption keys. Your TaskGator session token is stored in Chrome's OS-encrypted extension storage.</li>
+                    <li><strong>Encryption at Rest:</strong> The extension encrypts locally cached assignments with a key specific to your TaskGator account. Your TaskGator sign-in session is saved in local Chrome storage.</li>
                     <li><strong>Access Controls:</strong> We use Row Level Security (RLS) in our database to ensure that users can only access their own data.</li>
-                    <li><strong>Secure Authentication:</strong> The extension accesses your Canvas data through your browser's existing authenticated session (session cookies). No additional Canvas credentials are required or stored. Your TaskGator account is authenticated via Supabase, with session tokens stored in Chrome's OS-encrypted extension storage.</li>
+                    <li><strong>Secure Authentication:</strong> The extension accesses your Canvas data through your browser's existing authenticated session (session cookies). To continue a course sync on its servers, TaskGator can use an encrypted copy of those cookies. Supabase signs you in to TaskGator, and the extension saves that session in Chrome.</li>
                     <li><strong>Input Validation:</strong> We perform validation on inputs to protect against injection attacks and other security threats.</li>
                 </ul>
 
@@ -255,10 +259,11 @@ footer a,.site-footer a{color:var(--tg-secondary);text-decoration:underline;text
                 <h3>Retention Periods:</h3>
                 <ul>
                     <li><strong>User Account Data:</strong> Retained until you request account deletion.</li>
-                    <li><strong>Course Content Chunks and Embeddings (Server):</strong> Updated during each course sync. Content for deselected courses is automatically removed after 6 months of inactivity. All content is immediately deleted when you delete your account.</li>
+                    <li><strong>Course Content Chunks and Embeddings (Server):</strong> Updated during each course sync. Content for deselected courses is automatically removed after 6 months of inactivity. When your account is deleted, a recovery snapshot can keep a copy of course content and expires after 30 days.</li>
+                    <li><strong>Canvas cookies (server):</strong> The 24-hour expiry applies to the copy stored for your school, measured from the last time the extension sent it. A waiting or retrying sync job can retain a separate encrypted copy for longer. When an administrator deletes your data or account, a recovery snapshot can include any encrypted copy still in a job. The snapshot expires after 30 days, and expired snapshots are scheduled for deletion daily.</li>
                     <li><strong>AI Assistant Conversations (Server):</strong> Retained until you delete them or until 6 months of inactivity, whichever comes first. Inactive conversations are automatically removed. Manually deleted conversations are removed from your view immediately and permanently deleted within 30 days.</li>
                     <li><strong>AI Query Analytics (Server):</strong> Performance metadata for AI queries (response time, token usage, cost, success/failure status) is automatically removed after 6 months. Question text is stored as part of conversation history and follows the conversation retention rules above.</li>
-                    <li><strong>Cached Data (Local):</strong> Canvas data cached in the extension's encrypted local database is re-fetched from Canvas when older than 1 hour. All cached data is cleared when you sign out or uninstall the extension.</li>
+                    <li><strong>Cached Data (Local):</strong> When you open assignment comments, the extension checks Canvas again if its saved copy is at least an hour old.</li>
                     <li><strong>Parsed Content Cache (Local):</strong> Locally cached assignment parsing data is automatically pruned after 180 days.</li>
                 </ul>
 
@@ -268,6 +273,7 @@ footer a,.site-footer a{color:var(--tg-secondary);text-decoration:underline;text
                     <li><strong>Uninstalling the Extension:</strong> Removing the TaskGator extension from Chrome will delete all locally stored data (encrypted IndexedDB and extension storage) but will not delete your data from our servers.</li>
                     <li><strong>Signing Out:</strong> Signing out of TaskGator will immediately clear all locally cached data and authentication tokens from your browser.</li>
                 </ul>
+                <p>The sign-out statement above applies to your TaskGator account cache and sign-in session once local cleanup finishes. If cleanup is interrupted, the extension can resume it. Some extension settings, such as whether you have seen the welcome screen, stay in the browser.</p>
             </div>
 
             <div class="section">
