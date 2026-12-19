@@ -259,6 +259,21 @@ class ComparisonTests(Commands):
                       allowed.replace(b"https://www.task-gator.com/og-card.png", TIINY_OG)):
             self.assertFalse(tool.compare_page("index.html", repo, wrong).equal)
 
+    def test_implied_head_end_and_malformed_markup(self):
+        for prefix in (b"<head>body text", b"<head><![bogus]>", b"<head></head><body>",
+                       b"<html><body><head>"):
+            with self.subTest(prefix=prefix):
+                repo = prefix + b"</head>"
+                live = prefix + PLAUSIBLE + b"</head>"
+                self.assertFalse(tool.compare_page("pricing.html", repo, live).equal)
+
+    def test_byte_only_changes_have_a_diff_location(self):
+        for before, after in ((b"title\r\n", b"title\n"), (b"title", b"title\n"),
+                              (b"title\xff", b"title\xfe")):
+            count, lines = tool._diff(before, after)
+            self.assertEqual(count, 1)
+            self.assertIn("line 1", lines[0])
+
     def test_f6_both_commands_see_heading_text(self):
         live = live_of(site_files())
         live[BASE + "index.html"] = live[BASE + "index.html"].replace(b"Home", b"Home" + TH)
@@ -332,6 +347,16 @@ class OutputTests(Commands):
                 self.assertIn("UNKNOWN", output.getvalue())
                 self.assertFalse(self.out.exists())
 
+    def test_short_read_and_complete_error_status(self):
+        response = mock.MagicMock(status=200, headers={"Content-Length": "10"})
+        response.read.return_value = b"short"
+        with mock.patch.object(tool._OPENER, "open", return_value=response):
+            self.assertIsNone(tool.http_get(BASE).status)
+        for status in (302, 404, 503):
+            error = tool.urllib.error.HTTPError(BASE, status, "status", {}, io.BytesIO(b"error"))
+            with mock.patch.object(tool._OPENER, "open", side_effect=error):
+                self.assertEqual(tool.http_get(BASE).status, status)
+
     def test_competing_creation_keeps_winner(self):
         original = tool._write_zip
 
@@ -397,7 +422,6 @@ class RealGitTests(Commands):
         self.assertEqual(self.git("branch", "--format=%(refname)", "--contains", self.sibling), "")
         self.assertEqual(self.git("rev-parse", "origin/sibling"), self.sibling)
         for ref in ("origin/sibling", self.off):
-            self.assertFalse(self.adapter.contains("origin/main", self.adapter.resolve(ref)))
             for command in ("pre-upload", "bundle"):
                 fetch = self.live(self.first)
                 code, text = self.cli(command, self.adapter, fetch, commit=ref)
@@ -405,6 +429,16 @@ class RealGitTests(Commands):
                 self.assertIn("not contained in origin/main", text)
                 self.assertFalse(self.out.exists())
                 self.assertEqual(fetch.calls, [])
+
+    def test_local_branch_cannot_substitute_for_remote_tracking_main(self):
+        self.git("branch", "origin/main", self.off)
+        for command in ("pre-upload", "bundle"):
+            fetch = self.live(self.first)
+            code, text = self.cli(command, self.adapter, fetch, commit=self.off)
+            self.assertEqual(code, 1, text)
+            self.assertIn("not contained in origin/main", text)
+            self.assertEqual(fetch.calls, [])
+            self.assertFalse(self.out.exists())
 
     def test_merged_parent_and_three_versions(self):
         self.assertEqual(self.git("rev-parse", self.third + "^1^2"), self.second)
