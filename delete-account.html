@@ -12,7 +12,7 @@
         gtag('config', 'G-9YBMSKWESE');
     </script>
     <title>Account Deletion Request - TaskGator Canvas Assignment Manager</title>
-    <meta name="description" content="Request permanent deletion of your TaskGator account and associated data. Process is irreversible and complies with data protection requirements.">
+    <meta name="description" content="Request deletion of your TaskGator account. This page describes what we remove, the recovery copy we keep for 30 days, and the deletion record we keep.">
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="https://www.task-gator.com/delete-account.html">
     <link rel="icon" type="image/png" href="./taskgator-favicon.png">
@@ -81,37 +81,33 @@ footer a,.site-footer a{color:var(--tg-secondary);text-decoration:underline;text
         <div class="main-content">
             <h1 class="page-title">Account and Data Deletion</h1>
             <div class="intro-text">
-                Request permanent deletion of your TaskGator account and all associated data. This action is irreversible and cannot be undone.
+                Request deletion of your TaskGator account and the course content we stored for it. We keep a recovery copy for 30 days, and we keep a short record of the deletion after that.
             </div>
 
             <div class="warning-box">
                 <h4>⚠️ Important Warning</h4>
-                <p><strong>Account deletion is permanent and irreversible.</strong> Once processed, you will lose access to:</p>
-                <ul style="margin-top: 10px; margin-left: 20px;">
-                    <li>Your TaskGator account and login credentials</li>
-                    <li>All synced assignment data from Canvas</li>
-                    <li>Your app preferences and settings</li>
-                    <li>Any subscription or purchase history</li>
-                </ul>
+                <p><strong>Once we process this request, you lose your TaskGator login.</strong> Read what we remove and what we keep before you submit.</p>
             </div>
 
             <div class="section">
-                <h2>What Data Will Be Deleted</h2>
-                <p>Upon processing your deletion request, we will permanently remove:</p>
+                <h2>What We Remove</h2>
+                <p>When we process your deletion request, we delete:</p>
                 <ul>
-                    <li><strong>Account Information:</strong> Your email address, user ID, and authentication tokens</li>
-                    <li><strong>Canvas Data:</strong> All synced assignments, grades, course information, and discussion posts</li>
-                    <li><strong>User Preferences:</strong> App settings, notification preferences, and manual assignment flags</li>
-                    <li><strong>Purchase Information:</strong> Subscription status, billing history, and payment details</li>
-                    <li><strong>Usage Data:</strong> App interaction patterns, performance metrics, and analytics data</li>
-                    <li><strong>Support Communications:</strong> Previous support tickets and correspondence</li>
+                    <li><strong>Your login:</strong> The account you use to sign in to TaskGator</li>
+                    <li><strong>Course content we stored:</strong> Courses, assignments, and the text we extracted from your course materials</li>
+                    <li><strong>Conversations:</strong> Your questions to the AI assistant and its replies</li>
+                    <li><strong>Settings:</strong> The preferences stored for your account</li>
+                    <li><strong>Stored files:</strong> The files we stored for your account. If a file cannot be deleted, we record that failure</li>
+                    <li><strong>Our copy of your subscription:</strong> The subscription status stored in TaskGator</li>
                 </ul>
             </div>
 
             <div class="section">
-                <h2>Data Retention Policy</h2>
+                <h2>What We Keep</h2>
                 <div class="highlight">
-                    <p><strong>What We Keep:</strong> We may retain anonymized transaction records for financial auditing purposes as required by law (typically 7 years). These records cannot be linked back to your identity after deletion.</p>
+                    <p><strong>Recovery copy:</strong> Before we delete those records, we save a recovery copy of them. We keep that copy for 30 days. A daily cleanup then deletes it.</p>
+                    <p><strong>Deletion record:</strong> We keep a record of the deletion. It includes the email address on the account, the account id, the plan, and the Stripe customer and subscription identifiers.</p>
+                    <p><strong>Payment records:</strong> Payment records are held by our payment processor, Stripe, under its own policy. We do not delete them there.</p>
                     <p><strong>Processing Timeline:</strong> Your deletion request will be processed within 14 business days. You will receive a confirmation email once the deletion is complete.</p>
                 </div>
             </div>
@@ -141,9 +137,9 @@ footer a,.site-footer a{color:var(--tg-secondary);text-decoration:underline;text
                         <div class="checkbox-group">
                             <input type="checkbox" id="confirm" name="confirm" required value="confirmed">
                             <label for="confirm">
-                                I understand that deleting my TaskGator account is <strong>permanent and irreversible</strong>. 
-                                All my data will be permanently removed and cannot be recovered. 
-                                I acknowledge that this action cannot be undone.
+                                I understand that deleting my TaskGator account removes my login and the course content stored for me.
+                                A recovery copy is kept for 30 days and then deleted.
+                                A record of this deletion is kept, including my email address, and payment records stay with Stripe.
                             </label>
                         </div>
 
@@ -157,7 +153,7 @@ footer a,.site-footer a{color:var(--tg-secondary);text-decoration:underline;text
                     <h4>Need Help?</h4>
                     <p>If you're having trouble with this form, you can email your deletion request directly to: 
                     <strong><a href="mailto:support@task-gator.com">support@task-gator.com</a></strong></p>
-                    <p>Please include your account email address and confirmation that you understand the deletion is permanent.</p>
+                    <p>Please include your account email address and confirm that you understand what we delete and what we keep.</p>
                 </div>
             </div>
 
@@ -190,17 +186,17 @@ footer a,.site-footer a{color:var(--tg-secondary);text-decoration:underline;text
             
             if (!email || !confirm) {
                 e.preventDefault();
-                alert('Please fill in your email address and confirm that you understand this action is permanent.');
+                alert('Please fill in your email address and confirm that you understand what we delete and what we keep.');
                 return;
             }
             
             // Final confirmation dialog
             const finalConfirmation = confirm(
                 'FINAL CONFIRMATION\n\n' +
-                'Are you absolutely sure you want to delete your TaskGator account?\n\n' +
-                '• This action is PERMANENT and IRREVERSIBLE\n' +
-                '• All your data will be deleted within 14 business days\n' +
-                '• You will lose access to all synced assignments and preferences\n\n' +
+                'Are you sure you want to delete your TaskGator account?\n\n' +
+                '• We will process this request within 14 business days\n' +
+                '• A recovery copy is kept for 30 days, and a daily cleanup then deletes it\n' +
+                '• A record of the deletion is kept, and payment records stay with Stripe\n\n' +
                 'Click OK to proceed with the deletion request, or Cancel to keep your account.'
             );
             
