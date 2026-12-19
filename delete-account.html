@@ -98,16 +98,16 @@ footer a,.site-footer a{color:var(--tg-secondary);text-decoration:underline;text
                     <li><strong>Conversations:</strong> Your questions to the AI assistant and its replies</li>
                     <li><strong>Settings:</strong> The preferences stored for your account</li>
                     <li><strong>Stored files:</strong> The files we stored for your account. If a file cannot be deleted, we record that failure</li>
-                    <li><strong>Our copy of your subscription:</strong> The subscription status stored in TaskGator</li>
+                    <li><strong>Our copy of your subscription:</strong> The subscription status stored in TaskGator. Some Stripe billing event records can remain.</li>
                 </ul>
             </div>
 
             <div class="section">
                 <h2>What We Keep</h2>
                 <div class="highlight">
-                    <p><strong>Recovery copy:</strong> Before we delete those records, we save a recovery copy of them. We keep that copy for 30 days. A daily cleanup then deletes it.</p>
-                    <p><strong>Deletion record:</strong> We keep a record of the deletion. It includes the email address and name on the account, the account id, the plan and access level, and the Stripe customer and subscription identifiers.</p>
-                    <p><strong>Payment records:</strong> Payment records are held by our payment processor, Stripe, under its own policy. We do not delete them there.</p>
+                    <p><strong>Recovery copy:</strong> Before we delete your account's database records, we save a recovery copy that covers database records only and does not include stored files. We keep that copy for 30 days. A daily cleanup then deletes it.</p>
+                    <p><strong>Deletion record:</strong> We keep a record of the deletion. It includes the email address on the account, the account id, the plan and access level, and the Stripe customer and subscription identifiers.</p>
+                    <p><strong>Payment records:</strong> Payment records are held by our payment processor, Stripe, under its own policy. Stripe keeps your customer record, your email address and your TaskGator account ID. We do not delete them there.</p>
                     <p><strong>Logs, backups and internal records:</strong> Our service logs, database backups and some internal records can still contain your account id or other details from before the deletion.</p>
                     <p><strong>Processing Timeline:</strong> Your deletion request will be processed within 14 business days. You will receive a confirmation email once the deletion is complete.</p>
                 </div>
@@ -183,9 +183,9 @@ footer a,.site-footer a{color:var(--tg-secondary);text-decoration:underline;text
         // Form validation and user experience enhancements
         document.getElementById('deletionForm').addEventListener('submit', function(e) {
             const email = document.getElementById('email').value;
-            const confirm = document.getElementById('confirm').checked;
+            const isConfirmed = document.getElementById('confirm').checked;
             
-            if (!email || !confirm) {
+            if (!email || !isConfirmed) {
                 e.preventDefault();
                 alert('Please fill in your email address and confirm that you understand what we delete and what we keep.');
                 return;
