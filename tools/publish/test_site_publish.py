@@ -60,6 +60,7 @@ INDEX_HTML = (
     b'    <meta property="og:image" content="https://www.task-gator.com/og-card.png">\n'
     b'    <meta property="og:image:width" content="1200">\n'
     b'    <link rel="icon" type="image/svg+xml" href="./assets/taskgator-mascot-512x512.svg">\n'
+    b'    <link rel="icon" type="image/png" href="./taskgator-favicon.png">\n'
     b"    <link rel=\"stylesheet\" href=\"tg.css\">\n"
     b"</head>\n<body>\n<h1>Home</h1>\n</body>\n</html>\n"
 )
@@ -89,7 +90,11 @@ def site_files(overrides=None, drop=()):
 
 
 def tiiny_serve(page, data, og=True, favicon=True):
-    """What Tiiny serves for a committed file, as WEB1 observed it."""
+    """What Tiiny serves for a committed file, as WEB1 and SP1 observed it.
+
+    On index.html Tiiny removes the SVG icon link and keeps the PNG one
+    (live line 27 empty, line 28 unchanged; SP1 real check-live run 1).
+    """
     if PLAUSIBLE not in data:
         data = data.replace(b"</head>", PLAUSIBLE + b"</head>", 1)
     if page == "index.html":
@@ -251,7 +256,7 @@ class IndexAllowanceTests(unittest.TestCase):
     def test_both_overrides_allowed_by_named_rule(self):
         r = sp().compare_page("index.html", INDEX_HTML, tiiny_serve("index.html", INDEX_HTML))
         self.assertTrue(r.equal)
-        self.assertEqual(r.rules, ("og-image", "favicon-link"))
+        self.assertEqual(r.rules, ("og-image", "svg-favicon-link"))
         self.assertEqual(sp().INDEX_SEO_RULE_NAME, "tiiny-index-seo-overrides")
 
     def test_og_image_override_alone(self):
@@ -264,7 +269,13 @@ class IndexAllowanceTests(unittest.TestCase):
         r = sp().compare_page("index.html", INDEX_HTML,
                               tiiny_serve("index.html", INDEX_HTML, og=False))
         self.assertTrue(r.equal)
-        self.assertEqual(r.rules, ("favicon-link",))
+        self.assertEqual(r.rules, ("svg-favicon-link",))
+
+    def test_png_favicon_removal_is_a_difference(self):
+        served = tiiny_serve("index.html", INDEX_HTML).replace(
+            b'<link rel="icon" type="image/png" href="./taskgator-favicon.png">', b"")
+        r = sp().compare_page("index.html", INDEX_HTML, served)
+        self.assertFalse(r.equal)
 
     def test_rule_does_not_apply_to_other_pages(self):
         committed = INDEX_HTML
@@ -474,6 +485,8 @@ class PreUploadTests(unittest.TestCase):
         self.assertIn("s1s1s1s", text)
         self.assertIn("fix/n10-confirm-page", text)
         self.assertIn("REFUSED", text)
+        self.assertIn("- <p>content</p>", text)
+        self.assertIn("+ <p>auth fixed on side branch</p>", text)
         self.assertEqual(sorted(fetch.calls), sorted(BASE + p for p in PAGES))
 
     def test_same_as_live_passes(self):
