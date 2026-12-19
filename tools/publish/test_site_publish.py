@@ -209,6 +209,23 @@ def live_of(files, sha=MAIN, **kw):
     return live
 
 
+def host_paths(fetch):
+    """The file list the host would show for a fake site: every URL it serves."""
+    from urllib.parse import unquote
+    if isinstance(fetch, FakeFetch):
+        urls = set(fetch.pages) | set(fetch.errors)
+        return sorted(unquote(u[len(BASE):]) for u in urls)
+    return sorted(PAGES + SERVED_ASSETS + (STAMP,))
+
+
+def write_host_list(directory, paths):
+    """Write ``paths`` one per line, as an operator copies them from the host."""
+    fd, name = tempfile.mkstemp(prefix="host-list-", suffix=".txt", dir=directory)
+    with os.fdopen(fd, "w", encoding="utf-8") as fh:
+        fh.write("".join(p + "\n" for p in paths))
+    return name
+
+
 # The repo shape the tests share: main (M1 -> M2), a local-only side branch S
 # off M1, and a pull-request branch P off M2 that is on the remote but not on main.
 SIDE_AUTH = page_html("taskgator_auth.html", b"auth fixed on side branch")
@@ -316,8 +333,10 @@ class BundleTests(unittest.TestCase):
 
     def run_bundle(self, git, commit="origin/main", out_path=None):
         buf = io.StringIO()
-        with mock.patch.object(sp(), "http_get", FakeFetch(live_of(site_files(), OLD))):
-            code = sp().bundle(git, commit, out_path or self.out_zip, out=buf)
+        fetch = FakeFetch(live_of(site_files(), OLD))
+        host = write_host_list(self.tmp.name, host_paths(fetch))
+        with mock.patch.object(sp(), "http_get", fetch):
+            code = sp().bundle(git, commit, out_path or self.out_zip, out=buf, host_list=host)
         return code, buf.getvalue()
 
     def test_complete_bundle(self):
@@ -527,9 +546,14 @@ class CheckLiveTests(unittest.TestCase):
 
 class PreUploadTests(unittest.TestCase):
 
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+
     def run_pre(self, git, fetch, commit="origin/main"):
         buf = io.StringIO()
-        code = sp().pre_upload(git, commit, fetch, out=buf)
+        host = write_host_list(self.tmp.name, host_paths(fetch))
+        code = sp().pre_upload(git, commit, fetch, out=buf, host_list=host)
         return code, buf.getvalue()
 
     def test_rollback_is_refused(self):

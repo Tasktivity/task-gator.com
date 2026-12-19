@@ -16,8 +16,12 @@ import zipfile
 import site_publish as tool
 from test_site_publish import (BASE, MAIN, MANIFEST, OLD, PAGES, PLAUSIBLE,
                                SERVED_ASSETS, SIDE, STAMP, TH, TIINY_OG,
-                               FakeFetch, INDEX_HTML, history, inventory,
-                               live_of, page_html, site_files, stamp, tiiny_serve)
+                               FakeFetch, INDEX_HTML, history, host_paths, inventory,
+                               live_of, page_html, site_files, stamp, tiiny_serve,
+                               write_host_list)
+
+# ``Commands.cli`` default: pre-upload and bundle get the fake host's own file list.
+DERIVE = object()
 
 
 def listed(extra=None, drop=()):
@@ -32,10 +36,15 @@ class Commands(unittest.TestCase):
         self.root = Path(temp.name)
         self.out = self.root / "site.zip"
 
-    def cli(self, command, repo, fetch, *args, commit=MAIN):
+    def cli(self, command, repo, fetch, *args, commit=MAIN, host=DERIVE):
+        """Run one command. ``host`` is a path list, None (no flag) or DERIVE."""
         argv = [command, "--commit", commit, *args]
         if command == "bundle":
             argv.extend(["--out", str(self.out)])
+        if host is DERIVE:
+            host = None if command == "check-live" else host_paths(fetch)
+        if host is not None:
+            argv.extend(["--host-list", write_host_list(str(self.root), host)])
         output = io.StringIO()
         with mock.patch.object(tool, "GitRepo", return_value=repo), \
                 mock.patch.object(tool, "http_get", fetch), \
@@ -77,7 +86,7 @@ class InventoryTests(Commands):
         expected = sorted(files[MANIFEST].decode().splitlines())
         for command in ("bundle", "pre-upload", "check-live"):
             fetch.calls.clear()
-            code, text = self.cli(command, repo, fetch)
+            code, text = self.cli(command, repo, fetch, host=expected)
             self.assertEqual(code, 0, text)
             self.assertEqual(sorted(fetch.calls), sorted(BASE + name for name in expected))
             self.assertIn("11 pages", text)
@@ -130,8 +139,9 @@ class InventoryTests(Commands):
 
     def test_readme_spells_out_coverage_and_serialization(self):
         readme = Path(__file__).with_name("README.md").read_text().lower()
-        for phrase in (MANIFEST, STAMP, "--first-publish", "--retire", "by hand",
-                       "only listed paths", "one publisher at a time", "right before"):
+        for phrase in (MANIFEST, STAMP, "--first-publish", "--retire", "--host-list", "by hand",
+                       "only listed paths", "one publisher at a time", "right before",
+                       'data-id="th-modified"'):
             self.assertIn(phrase, readme)
 
 
@@ -159,9 +169,9 @@ class BaselineTests(Commands):
                 self.out.unlink()
 
     def test_first_publish_is_explicit_and_only_on_stamp_404(self):
+        # SP1d: a live page outside the manifest is covered by HostListTests in test_sp1d.py.
         live = live_of(site_files())
         del live[BASE + STAMP]
-        live[BASE + "faq.html"] = b"only live"
         for command in ("pre-upload", "bundle"):
             code, text = self.cli(command, history(), FakeFetch(live))
             self.assertEqual(code, 2, text)
@@ -170,8 +180,8 @@ class BaselineTests(Commands):
             self.assertFalse(self.out.exists())
             code, text = self.cli(command, history(), FakeFetch(live), "--first-publish")
             self.assertEqual(code, 0, text)
-            self.assertIn("UNKNOWN", text)
-            self.assertIn("by hand", text)
+            self.assertIn("first publish", text)
+            self.assertNotIn("UNKNOWN", text)
         self.out.unlink()
         for stamp_body in (b"", b"main", stamp("e" * 40), stamp(MAIN) + b"x"):
             live[BASE + STAMP] = stamp_body
@@ -235,7 +245,9 @@ class ComparisonTests(Commands):
     def test_locations_and_cardinality(self):
         for data, changed in (
             (INDEX_HTML, INDEX_HTML.replace(b"Home", b"Home" + TH)),
-            (INDEX_HTML, INDEX_HTML.replace(b"<title>", b"<title" + TH + b">")),
+            # SP1d allows one marker on the index title; two copies stay a difference.
+            (INDEX_HTML, INDEX_HTML.replace(b"<title>", b"<title" + TH + TH + b">")),
+            (INDEX_HTML, INDEX_HTML.replace(b"<h1>", b"<h1" + TH + b">")),
             (INDEX_HTML, INDEX_HTML + PLAUSIBLE),
             (INDEX_HTML, INDEX_HTML.replace(b"Home", PLAUSIBLE + b"Home")),
             (INDEX_HTML, INDEX_HTML.replace(b"</head>", PLAUSIBLE * 2 + b"</head>")),
@@ -335,6 +347,9 @@ class OutputTests(Commands):
                 args = [command, "--commit", MAIN]
                 if command == "bundle":
                     args.extend(["--out", str(self.out)])
+                if command != "check-live":
+                    # Without it the exit 2 would come from the missing list, not the read.
+                    args.extend(["--host-list", write_host_list(str(self.root), host_paths(None))])
                 response = mock.MagicMock(status=status)
                 response.__enter__.return_value = response
                 response.read.side_effect = http.client.IncompleteRead(b"x", 2)
@@ -345,6 +360,7 @@ class OutputTests(Commands):
                         op.side_effect = tool.urllib.error.HTTPError(BASE, 404, "missing", {}, response)
                     self.assertEqual(tool.main(args), 2)
                 self.assertIn("UNKNOWN", output.getvalue())
+                self.assertNotIn("--host-list", output.getvalue())
                 self.assertFalse(self.out.exists())
 
     def test_short_read_and_complete_error_status(self):
