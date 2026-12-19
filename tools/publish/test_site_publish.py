@@ -18,6 +18,7 @@ import os
 import sys
 import tempfile
 import unittest
+from unittest import mock
 import zipfile
 import hashlib
 
@@ -45,7 +46,7 @@ PAGES = (
 )
 SERVED_ASSETS = (
     "assets/Back_Turned_Gator2.svg", "assets/taskgator-mascot-512x512.svg",
-    "og-card.png", "taskgator-logo.png", "tg.css", "robots.txt", "sitemap.xml",
+    "og-card.png", "taskgator-favicon.png", "taskgator-logo.png", "tg.css", "robots.txt", "sitemap.xml",
 )
 NON_WEB = (
     ".gitignore", ".tg_copy_update.py", "CNAME", "DEPRECATED.md",
@@ -53,6 +54,19 @@ NON_WEB = (
     "gemini.md", "notice.md", "tools/publish/site_publish.py",
     "tools/publish/README.md",
 )
+
+MANIFEST = "publish-manifest.txt"
+STAMP = "publish-stamp.txt"
+OLD, MAIN, SIDE, PR = (c * 40 for c in "abcd")
+
+
+def stamp(sha):
+    return (sha + "\n").encode("ascii")
+
+
+def inventory(paths):
+    return ("\n".join(sorted(paths)) + "\n").encode("utf-8")
+
 
 INDEX_HTML = (
     b"<!DOCTYPE html>\n<html>\n<head>\n"
@@ -83,6 +97,7 @@ def site_files(overrides=None, drop=()):
         files[a] = ("asset:" + a).encode()
     for n in NON_WEB:
         files[n] = ("non-web:" + n).encode()
+    files[MANIFEST] = inventory(PAGES + SERVED_ASSETS + (STAMP,))
     files.update(overrides or {})
     for d in drop:
         files.pop(d, None)
@@ -90,11 +105,7 @@ def site_files(overrides=None, drop=()):
 
 
 def tiiny_serve(page, data, og=True, favicon=True):
-    """What Tiiny serves for a committed file, as WEB1 and SP1 observed it.
-
-    On index.html Tiiny removes the SVG icon link and keeps the PNG one
-    (live line 27 empty, line 28 unchanged; SP1 real check-live run 1).
-    """
+    """Simulate only the allowed edits and keep the PNG link."""
     if PLAUSIBLE not in data:
         data = data.replace(b"</head>", PLAUSIBLE + b"</head>", 1)
     if page == "index.html":
@@ -105,7 +116,6 @@ def tiiny_serve(page, data, og=True, favicon=True):
         if favicon:
             data = data.replace(
                 b'<link rel="icon" type="image/svg+xml" href="./assets/taskgator-mascot-512x512.svg">', b"")
-        data = data.replace(b"<title>TaskGator</title>", b"<title" + TH + b">TaskGator</title>")
     return data
 
 
@@ -132,13 +142,8 @@ class FakeGit:
     def status_porcelain(self):
         return self.status
 
-    def remote_branches_containing(self, sha):
-        # Kept so that SP1's code (which asked this) can run against these tests.
-        return sorted(r for r, tip in self.refs.items()
-                      if r.startswith("origin/") and sha in self._ancestry(tip))
-
     def contains(self, ref, sha):
-        tip = self.refs.get(ref)
+        tip = self.resolve(ref)
         if tip is None:
             # Real `git merge-base --is-ancestor` exits 128 for an unknown ref.
             raise sp().GitError("fatal: Not a valid object name %s" % ref)
@@ -155,6 +160,7 @@ class FakeGit:
             todo.extend(self.commits[c].get("parents", []))
         return order
 
+    # Baseline adapter used when replaying the tests against 0672c9d.
     def file_versions(self, sha, path):
         out, seen = [], set()
         for c in self._ancestry(sha):
@@ -194,10 +200,12 @@ class FakeFetch:
         return sp().FetchResult(404, b"not found", None)
 
 
-def live_of(files, pages=PAGES, **kw):
+def live_of(files, sha=MAIN, **kw):
     """The live site Tiiny would serve for a file map: pages changed, assets as committed."""
-    live = {BASE + p: tiiny_serve(p, files[p], **kw) for p in pages if p in files}
-    live.update({BASE + a: files[a] for a in SERVED_ASSETS if a in files})
+    live = {BASE + STAMP: stamp(sha)}
+    for p in files[MANIFEST].decode().splitlines():
+        if p in files:
+            live[BASE + p] = tiiny_serve(p, files[p], **kw) if p.lower().endswith(".html") else files[p]
     return live
 
 
@@ -215,39 +223,29 @@ def history(main_files=None, side_files=None, old_files=None):
     pr_files = dict(main_files)
     pr_files["delete-account.html"] = page_html("delete-account.html", b"pr wording")
     commits = {
-        "m1" * 20: {"parents": [], "files": old_files},
-        "m2" * 20: {"parents": ["m1" * 20], "files": main_files},
-        "s1" * 20: {"parents": ["m1" * 20], "files": side_files},
-        "p1" * 20: {"parents": ["m2" * 20], "files": pr_files},
+        OLD: {"parents": [], "files": old_files},
+        MAIN: {"parents": [OLD], "files": main_files},
+        SIDE: {"parents": [OLD], "files": side_files},
+        PR: {"parents": [MAIN], "files": pr_files},
     }
-    refs = {"origin/main": "m2" * 20, "fix/n10-confirm-page": "s1" * 20, PR_BRANCH: "p1" * 20}
+    refs = {"origin/main": MAIN, "fix/n10-confirm-page": SIDE, PR_BRANCH: PR}
     return FakeGit(commits, refs=refs)
 
 
-class NormalizationTests(unittest.TestCase):
+class ExactByteTests(unittest.TestCase):
 
-    def test_strips_exact_plausible_tag(self):
-        data = b"<head>" + PLAUSIBLE + b"</head>"
-        self.assertEqual(sp().normalize(data), b"<head></head>")
+    def test_only_exact_injected_tag(self):
+        data = page_html("pricing.html")
+        for tag in (PLAUSIBLE.replace(b"www.task-gator.com", b"example.com"),
+                    PLAUSIBLE * 2, TH, b' data-id="th-other"'):
+            served = data.replace(b"</head>", tag + b"</head>")
+            self.assertFalse(sp().compare_page("pricing.html", data, served).equal)
 
-    def test_strips_th_modified_attribute(self):
-        data = b'<title data-id="th-modified">T</title><meta name="d" content="x" data-id="th-modified">'
-        self.assertEqual(sp().normalize(data), b'<title>T</title><meta name="d" content="x">')
-
-    def test_keeps_a_different_script(self):
-        other = PLAUSIBLE.replace(b"www.task-gator.com", b"example.com")
-        data = b"<head>" + other + b"</head>"
-        self.assertEqual(sp().normalize(data), data)
-
-    def test_keeps_a_different_data_id(self):
-        data = b'<div data-id="th-other">x</div>'
-        self.assertEqual(sp().normalize(data), data)
-
-    def test_is_idempotent_and_symmetric(self):
-        committed = page_html("pricing.html", with_tag=True)
-        served = tiiny_serve("pricing.html", committed)
-        self.assertEqual(sp().normalize(committed), sp().normalize(served))
-        self.assertEqual(sp().normalize(sp().normalize(served)), sp().normalize(served))
+    def test_committed_tag_is_preserved(self):
+        data = page_html("pricing.html", with_tag=True)
+        self.assertTrue(sp().compare_page("pricing.html", data, data).equal)
+        for replacement in (b"", PLAUSIBLE * 2):
+            self.assertFalse(sp().compare_page("pricing.html", data, data.replace(PLAUSIBLE, replacement)).equal)
 
     def test_page_without_committed_tag_matches_after_injection(self):
         committed = page_html("privacy-policy.html")
@@ -307,23 +305,6 @@ class IndexAllowanceTests(unittest.TestCase):
         self.assertFalse(r.equal)
 
 
-class ClassifyTests(unittest.TestCase):
-
-    def test_served_and_excluded_sets(self):
-        for p in PAGES + SERVED_ASSETS:
-            self.assertEqual(sp().classify(p), "served", p)
-        for n in NON_WEB:
-            self.assertEqual(sp().classify(n), "excluded", n)
-
-    def test_unknown_file_is_unclassified(self):
-        for n in ("app.js", "notes.md", "data.json", "readme.txt", "assets/x.mp4"):
-            self.assertIsNone(sp().classify(n), n)
-
-    def test_dot_paths_are_excluded_anywhere(self):
-        for n in (".env", "assets/.DS_Store", ".github/workflows/x.yml", ".well-known/x.html"):
-            self.assertEqual(sp().classify(n), "excluded", n)
-
-
 class BundleTests(unittest.TestCase):
 
     def setUp(self):
@@ -335,7 +316,8 @@ class BundleTests(unittest.TestCase):
 
     def run_bundle(self, git, commit="origin/main", out_path=None):
         buf = io.StringIO()
-        code = sp().bundle(git, commit, out_path or self.out_zip, out=buf)
+        with mock.patch.object(sp(), "http_get", FakeFetch(live_of(site_files(), OLD))):
+            code = sp().bundle(git, commit, out_path or self.out_zip, out=buf)
         return code, buf.getvalue()
 
     def test_complete_bundle(self):
@@ -343,7 +325,8 @@ class BundleTests(unittest.TestCase):
         code, text = self.run_bundle(git)
         self.assertEqual(code, 0, text)
         files = site_files()
-        expected = sorted(PAGES + SERVED_ASSETS)
+        files[STAMP] = stamp(MAIN)
+        expected = sorted(PAGES + SERVED_ASSETS + (STAMP,))
         with zipfile.ZipFile(self.out_zip) as z:
             self.assertEqual(sorted(z.namelist()), expected)
             for name in expected:
@@ -395,14 +378,14 @@ class BundleTests(unittest.TestCase):
         self.assertFalse(os.path.exists(self.out_zip))
 
     def test_older_main_commit_is_accepted(self):
-        code, text = self.run_bundle(history(), commit="m1" * 20)
+        code, text = self.run_bundle(history(), commit=OLD)
         self.assertEqual(code, 0, text)
         self.assertIn("contained in origin/main", text)
 
     def test_missing_origin_main_is_refused(self):
         git = history()
         del git.refs["origin/main"]
-        code, text = self.run_bundle(git, commit="m1" * 20)
+        code, text = self.run_bundle(git, commit=OLD)
         self.assertEqual(code, 1, text)
         self.assertIn("origin/main is not known in this clone", text)
         self.assertIn("git fetch origin", text)
@@ -448,10 +431,10 @@ class CheckLiveTests(unittest.TestCase):
         fetch = FakeFetch(live_of(site_files()))
         code, text = self.run_check(git, fetch)
         self.assertEqual(code, 0, text)
-        self.assertEqual(sorted(fetch.calls), sorted(BASE + p for p in PAGES + SERVED_ASSETS))
+        self.assertEqual(sorted(fetch.calls), sorted(BASE + p for p in PAGES + SERVED_ASSETS + (STAMP,)))
         self.assertIn("MATCH-ALLOWED", text)
         self.assertIn("tiiny-index-seo-overrides", text)
-        self.assertIn("result: PASS (10 pages: 9 MATCH, 1 MATCH-ALLOWED; 7 assets: 7 MATCH)", text)
+        self.assertIn("result: PASS (10 pages: 9 MATCH, 1 MATCH-ALLOWED; 9 assets: 9 MATCH)", text)
         for a in SERVED_ASSETS:
             self.assertIn("  MATCH                %s\n" % a, text)
 
@@ -464,7 +447,7 @@ class CheckLiveTests(unittest.TestCase):
         self.assertIn("DIFF                 tg.css", text)
         self.assertIn(hashlib.sha256(files["tg.css"]).hexdigest(), text)
         self.assertIn(hashlib.sha256(b"body{color:red}").hexdigest(), text)
-        self.assertIn("7 assets: 6 MATCH, 1 DIFF", text)
+        self.assertIn("9 assets: 8 MATCH, 1 DIFF", text)
 
     def test_asset_is_compared_raw_not_normalized(self):
         files = site_files()
@@ -490,7 +473,7 @@ class CheckLiveTests(unittest.TestCase):
 
     def test_check_live_accepts_a_commit_off_main(self):
         # check-live verifies whatever was uploaded; only bundle and pre-upload are main-only.
-        live = live_of(site_files({"taskgator_auth.html": SIDE_AUTH}))
+        live = live_of(site_files({"taskgator_auth.html": SIDE_AUTH}), SIDE)
         code, text = self.run_check(history(), FakeFetch(live), commit="fix/n10-confirm-page")
         self.assertEqual(code, 0, text)
 
@@ -557,12 +540,11 @@ class PreUploadTests(unittest.TestCase):
         self.assertEqual(code, 1, text)
         self.assertIn("ROLLBACK", text)
         self.assertIn("taskgator_auth.html", text)
-        self.assertIn("s1s1s1s", text)
-        self.assertIn("fix/n10-confirm-page", text)
+        self.assertIn(MAIN, text)
         self.assertIn("REFUSED", text)
         self.assertIn("- <p>content</p>", text)
         self.assertIn("+ <p>auth fixed on side branch</p>", text)
-        self.assertEqual(sorted(fetch.calls), sorted(BASE + p for p in PAGES))
+        self.assertEqual(sorted(fetch.calls), sorted(BASE + p for p in PAGES + SERVED_ASSETS + (STAMP,)))
 
     def test_same_as_live_passes(self):
         git = history()
@@ -575,23 +557,25 @@ class PreUploadTests(unittest.TestCase):
         old = site_files()
         new = site_files({"delete-account.html": page_html("delete-account.html", b"new wording")})
         git = history(old_files=old, main_files=new)
-        code, text = self.run_pre(git, FakeFetch(live_of(old)))
+        code, text = self.run_pre(git, FakeFetch(live_of(old, OLD)))
         self.assertEqual(code, 0, text)
         self.assertIn("SUPERSEDES", text)
-        self.assertIn("m1m1m1m", text)
+        self.assertIn(OLD, text)
 
     def test_live_page_missing_from_candidate_is_refused(self):
         main = site_files(drop=("checkout-cancel.html",))
+        main[MANIFEST] = inventory(set(PAGES + SERVED_ASSETS + (STAMP,)) - {"checkout-cancel.html"})
         git = history(main_files=main)
-        code, text = self.run_pre(git, FakeFetch(live_of(site_files())))
+        code, text = self.run_pre(git, FakeFetch(live_of(site_files(), OLD)))
         self.assertEqual(code, 1, text)
-        self.assertIn("OFFLINE", text)
+        self.assertIn("--retire", text)
         self.assertIn("checkout-cancel.html", text)
 
     def test_new_page_not_yet_live_is_allowed(self):
         main = site_files({"faq.html": page_html("faq.html")})
+        main[MANIFEST] = inventory(PAGES + SERVED_ASSETS + (STAMP, "faq.html"))
         git = history(main_files=main)
-        code, text = self.run_pre(git, FakeFetch(live_of(site_files())))
+        code, text = self.run_pre(git, FakeFetch(live_of(site_files(), OLD)))
         self.assertEqual(code, 0, text)
         self.assertIn("NEW", text)
         self.assertIn("faq.html", text)
@@ -631,7 +615,7 @@ class PreUploadTests(unittest.TestCase):
         self.assertEqual(fetch.calls, [])
 
     def test_older_main_candidate_passes(self):
-        code, text = self.run_pre(history(), FakeFetch(live_of(site_files())), commit="m1" * 20)
+        code, text = self.run_pre(history(), FakeFetch(live_of(site_files(), OLD)), commit=OLD)
         self.assertEqual(code, 0, text)
         self.assertIn("result: OK", text)
 
