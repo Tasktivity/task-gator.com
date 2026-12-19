@@ -112,11 +112,9 @@ def tiiny_serve(page, data, og=True, favicon=True):
 class FakeGit:
     """In-memory git: commits with parents, file maps and refs."""
 
-    def __init__(self, commits, refs=None, remote_contains=None, status="",
-                 toplevel="/fake/repo"):
+    def __init__(self, commits, refs=None, status="", toplevel="/fake/repo"):
         self.commits = commits
         self.refs = refs or {}
-        self.remote_contains = remote_contains or {}
         self.status = status
         self.toplevel = toplevel
 
@@ -135,7 +133,13 @@ class FakeGit:
         return self.status
 
     def remote_branches_containing(self, sha):
-        return list(self.remote_contains.get(sha, []))
+        # Kept so that SP1's code (which asked this) can run against these tests.
+        return sorted(r for r, tip in self.refs.items()
+                      if r.startswith("origin/") and sha in self._ancestry(tip))
+
+    def contains(self, ref, sha):
+        tip = self.refs.get(ref)
+        return tip is not None and sha in self._ancestry(tip)
 
     def _ancestry(self, sha):
         seen, order, todo = set(), [], [sha]
@@ -188,27 +192,33 @@ class FakeFetch:
 
 
 def live_of(files, pages=PAGES, **kw):
-    """The live site Tiiny would serve for a file map."""
-    return {BASE + p: tiiny_serve(p, files[p], **kw) for p in pages if p in files}
+    """The live site Tiiny would serve for a file map: pages changed, assets as committed."""
+    live = {BASE + p: tiiny_serve(p, files[p], **kw) for p in pages if p in files}
+    live.update({BASE + a: files[a] for a in SERVED_ASSETS if a in files})
+    return live
 
 
-# The repo shape the tests share: main (M1 -> M2) and a side branch S off M1.
+# The repo shape the tests share: main (M1 -> M2), a local-only side branch S
+# off M1, and a pull-request branch P off M2 that is on the remote but not on main.
 SIDE_AUTH = page_html("taskgator_auth.html", b"auth fixed on side branch")
+PR_BRANCH = "origin/security/wave1-delete-page-wording"
 
 
 def history(main_files=None, side_files=None, old_files=None):
-    """Three commits: M1 (old) -> M2 (main tip), and S (side) off M1."""
+    """Four commits: M1 (old) -> M2 (main tip); S (local) off M1; P (remote PR) off M2."""
     old_files = old_files or site_files()
     main_files = main_files or site_files()
     side_files = side_files or site_files({"taskgator_auth.html": SIDE_AUTH})
+    pr_files = dict(main_files)
+    pr_files["delete-account.html"] = page_html("delete-account.html", b"pr wording")
     commits = {
         "m1" * 20: {"parents": [], "files": old_files},
         "m2" * 20: {"parents": ["m1" * 20], "files": main_files},
         "s1" * 20: {"parents": ["m1" * 20], "files": side_files},
+        "p1" * 20: {"parents": ["m2" * 20], "files": pr_files},
     }
-    refs = {"origin/main": "m2" * 20, "fix/n10-confirm-page": "s1" * 20}
-    remote = {"m1" * 20: ["origin/main"], "m2" * 20: ["origin/main"]}
-    return FakeGit(commits, refs=refs, remote_contains=remote)
+    refs = {"origin/main": "m2" * 20, "fix/n10-confirm-page": "s1" * 20, PR_BRANCH: "p1" * 20}
+    return FakeGit(commits, refs=refs)
 
 
 class NormalizationTests(unittest.TestCase):
@@ -367,11 +377,31 @@ class BundleTests(unittest.TestCase):
         self.assertIn("dirty", text)
         self.assertFalse(os.path.exists(self.out_zip))
 
-    def test_commit_not_on_a_remote_is_refused(self):
+    def test_local_only_commit_is_refused(self):
         git = history()
         code, text = self.run_bundle(git, commit="fix/n10-confirm-page")
         self.assertEqual(code, 1)
-        self.assertIn("not on any remote", text)
+        self.assertIn("not contained in origin/main", text)
+        self.assertFalse(os.path.exists(self.out_zip))
+
+    def test_remote_commit_not_on_main_is_refused(self):
+        git = history()
+        code, text = self.run_bundle(git, commit=PR_BRANCH)
+        self.assertEqual(code, 1, text)
+        self.assertIn("not contained in origin/main", text)
+        self.assertFalse(os.path.exists(self.out_zip))
+
+    def test_older_main_commit_is_accepted(self):
+        code, text = self.run_bundle(history(), commit="m1" * 20)
+        self.assertEqual(code, 0, text)
+        self.assertIn("contained in origin/main", text)
+
+    def test_missing_origin_main_is_refused(self):
+        git = history()
+        del git.refs["origin/main"]
+        code, text = self.run_bundle(git, commit="m1" * 20)
+        self.assertEqual(code, 1, text)
+        self.assertIn("git fetch origin", text)
         self.assertFalse(os.path.exists(self.out_zip))
 
     def test_unknown_ref_is_refused(self):
@@ -414,10 +444,51 @@ class CheckLiveTests(unittest.TestCase):
         fetch = FakeFetch(live_of(site_files()))
         code, text = self.run_check(git, fetch)
         self.assertEqual(code, 0, text)
-        self.assertEqual(sorted(fetch.calls), sorted(BASE + p for p in PAGES))
+        self.assertEqual(sorted(fetch.calls), sorted(BASE + p for p in PAGES + SERVED_ASSETS))
         self.assertIn("MATCH-ALLOWED", text)
         self.assertIn("tiiny-index-seo-overrides", text)
-        self.assertIn("PASS", text)
+        self.assertIn("result: PASS (10 pages: 9 MATCH, 1 MATCH-ALLOWED; 7 assets: 7 MATCH)", text)
+        for a in SERVED_ASSETS:
+            self.assertIn("  MATCH                %s\n" % a, text)
+
+    def test_asset_with_other_bytes_is_a_diff(self):
+        files = site_files()
+        live = live_of(files)
+        live[BASE + "tg.css"] = b"body{color:red}"
+        code, text = self.run_check(history(), FakeFetch(live))
+        self.assertEqual(code, 1, text)
+        self.assertIn("DIFF                 tg.css", text)
+        self.assertIn(hashlib.sha256(files["tg.css"]).hexdigest(), text)
+        self.assertIn(hashlib.sha256(b"body{color:red}").hexdigest(), text)
+        self.assertIn("7 assets: 6 MATCH, 1 DIFF", text)
+
+    def test_asset_is_compared_raw_not_normalized(self):
+        files = site_files()
+        live = live_of(files)
+        live[BASE + "assets/Back_Turned_Gator2.svg"] = files["assets/Back_Turned_Gator2.svg"] + PLAUSIBLE
+        code, text = self.run_check(history(), FakeFetch(live))
+        self.assertEqual(code, 1, text)
+        self.assertIn("DIFF                 assets/Back_Turned_Gator2.svg", text)
+
+    def test_asset_not_live_fails(self):
+        live = live_of(site_files())
+        del live[BASE + "og-card.png"]
+        code, text = self.run_check(history(), FakeFetch(live))
+        self.assertEqual(code, 1, text)
+        self.assertIn("NOT-LIVE             og-card.png", text)
+
+    def test_asset_fetch_error_is_unknown(self):
+        fetch = FakeFetch(live_of(site_files()), errors={BASE + "sitemap.xml": "timed out"})
+        code, text = self.run_check(history(), fetch)
+        self.assertEqual(code, 2, text)
+        self.assertIn("ERROR                sitemap.xml", text)
+        self.assertIn("UNKNOWN", text)
+
+    def test_check_live_accepts_a_commit_off_main(self):
+        # check-live verifies whatever was uploaded; only bundle and pre-upload are main-only.
+        live = live_of(site_files({"taskgator_auth.html": SIDE_AUTH}))
+        code, text = self.run_check(history(), FakeFetch(live), commit="fix/n10-confirm-page")
+        self.assertEqual(code, 0, text)
 
     def test_differing_page_reports_lines(self):
         git = history()
@@ -540,6 +611,25 @@ class PreUploadTests(unittest.TestCase):
         fetch = FakeFetch(live, errors={BASE + "index.html": "reset"})
         code, text = self.run_pre(git, fetch)
         self.assertEqual(code, 1)
+
+    def test_remote_candidate_not_on_main_is_refused_without_fetching(self):
+        fetch = FakeFetch(live_of(site_files()))
+        code, text = self.run_pre(history(), fetch, commit=PR_BRANCH)
+        self.assertEqual(code, 1, text)
+        self.assertIn("not contained in origin/main", text)
+        self.assertEqual(fetch.calls, [])
+
+    def test_local_only_candidate_is_refused_without_fetching(self):
+        fetch = FakeFetch(live_of(site_files()))
+        code, text = self.run_pre(history(), fetch, commit="fix/n10-confirm-page")
+        self.assertEqual(code, 1, text)
+        self.assertIn("not contained in origin/main", text)
+        self.assertEqual(fetch.calls, [])
+
+    def test_older_main_candidate_passes(self):
+        code, text = self.run_pre(history(), FakeFetch(live_of(site_files())), commit="m1" * 20)
+        self.assertEqual(code, 0, text)
+        self.assertIn("result: OK", text)
 
 
 class CliTests(unittest.TestCase):
