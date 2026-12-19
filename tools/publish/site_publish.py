@@ -22,7 +22,8 @@ The served set and the normalization come from what WEB1 observed on
   - Tiiny inserts its Plausible <script> tag before </head> where a file lacks it.
   - Tiiny marks its SEO overrides with ` data-id="th-modified"`.
   - On index.html, Tiiny sets og:image to /__assets__/og-image.png and removes
-    the <link rel="icon"> tag.
+    the SVG <link rel="icon" type="image/svg+xml"> tag. The PNG icon link stays
+    (SP1's first real check-live run: live line 27 empty, line 28 unchanged).
   - Non-web files (.md, .py, .txt other than robots.txt, CNAME, dot-files) are
     not served.
 This tool never uploads and never reads a Tiiny credential.
@@ -57,7 +58,7 @@ INDEX_SEO_RULE_NAME = "tiiny-index-seo-overrides"
 INDEX_SEO_RULE_PAGE = "index.html"
 TIINY_OG_IMAGE_URL = b"https://www.task-gator.com/__assets__/og-image.png"
 _OG_IMAGE_RE = re.compile(rb'(<meta property="og:image" content=")[^"]*(")')
-_FAVICON_LINK_RE = re.compile(rb'<link rel="icon"[^>]*>')
+_SVG_FAVICON_LINK_RE = re.compile(rb'<link rel="icon" type="image/svg\+xml"[^>]*>')
 
 
 def _rule_og_image(data):
@@ -65,12 +66,12 @@ def _rule_og_image(data):
     return _OG_IMAGE_RE.sub(lambda m: m.group(1) + TIINY_OG_IMAGE_URL + m.group(2), data)
 
 
-def _rule_favicon_link(data):
-    """Tiiny's favicon setting removes the committed <link rel="icon"> tag."""
-    return _FAVICON_LINK_RE.sub(b"", data)
+def _rule_svg_favicon_link(data):
+    """Tiiny removes the committed SVG icon link; any other icon link must stay."""
+    return _SVG_FAVICON_LINK_RE.sub(b"", data)
 
 
-INDEX_SEO_SUBRULES = (("og-image", _rule_og_image), ("favicon-link", _rule_favicon_link))
+INDEX_SEO_SUBRULES = (("og-image", _rule_og_image), ("svg-favicon-link", _rule_svg_favicon_link))
 
 # --- the served set (WEB1 section 3) ------------------------------------------
 # The pages live on 2026-12-19. A commit without one of them is refused, so a
@@ -400,6 +401,10 @@ def pre_upload(git, commit, fetch, out=None, base_url=SITE_BASE_URL):
             found = "the live version matches no commit in this clone"
         print("  ROLLBACK    %s  — the live page is no version in the history of %s; "
               "publishing would roll it back; %s" % (page, sha[:12], found), file=out)
+        changed, lines = _diff(cmp.repo_view, cmp.live_view)
+        print("      %d lines differ (- %s, + live):" % (changed, sha[:12]), file=out)
+        for line in lines:
+            print("      " + line, file=out)
     if refusals:
         print("result: REFUSED (%d of %d pages: %s)" % (len(refusals), len(pages), ", ".join(refusals)),
               file=out)

@@ -56,7 +56,7 @@ The rules come from the measurements on 2026-12-19 (WEB1). Both sides are normal
 On `index.html` only, the named rule `tiiny-index-seo-overrides` allows the two edits that Tiiny's project settings make. Each is allowed on its own:
 
 - `og-image`: the `og:image` URL becomes `https://www.task-gator.com/__assets__/og-image.png`;
-- `favicon-link`: the `<link rel="icon" …>` tag is removed.
+- `svg-favicon-link`: the SVG icon link `<link rel="icon" type="image/svg+xml" …>` is removed. The PNG icon link stays, and removing it counts as a difference.
 
 Any other difference counts.
 
