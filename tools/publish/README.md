@@ -11,6 +11,8 @@ Merging to `main` does **not** publish the site. `www.task-gator.com` is served 
 
 Work in a **clean** checkout of this repository: no local edits, no untracked files. Run `git fetch origin` first, because the checks read the remote-tracking branches. The examples publish `origin/main`.
 
+`pre-upload` and `bundle` accept **only a commit contained in `origin/main`**. Anything else, such as a pull-request branch or a local-only commit, is refused before any request is made. Merge to `main` first.
+
 1. **Check nothing live would be lost** (one GET per page):
 
    ```
@@ -27,21 +29,24 @@ Work in a **clean** checkout of this repository: no local edits, no untracked fi
    python3 tools/publish/site_publish.py bundle --commit origin/main --out ~/Desktop/task-gator-site.zip
    ```
 
-   - It refuses if the tree is dirty, the commit is on no remote branch, a required page is missing, or a tracked file is unclassified.
+   - It refuses if the tree is dirty, the commit is not contained in `origin/main`, a required page is missing, or a tracked file is unclassified.
    - It refuses if the output file exists or lies inside the repository.
    - On success it prints a `sha256  path` line per file, the file count, and the zip's own sha256.
 
 3. **Upload in the Tiiny dashboard.** Open the project that serves `www.task-gator.com` and replace its content with the zip, as **one full replacement**. Never upload single files. Do not change the project's settings, such as page title, preview image or favicon, in the same step.
 
-4. **Check the live site** (one GET per page):
+4. **Check the live site** (one GET per page and one per asset):
 
    ```
    python3 tools/publish/site_publish.py check-live --commit origin/main
    ```
 
    Done when it ends `result: PASS`.
-   - `DIFF` lists the lines that differ, with keys redacted.
-   - `NOT-LIVE` means a page returned 404.
+   - Pages: `DIFF` lists the lines that differ, with keys redacted.
+   - Assets (every served file that is not a page): compared by sha256 of the bytes, with no normalization. `DIFF` shows both digests and sizes.
+   - `NOT-LIVE` means a page or asset returned 404.
+   - The result line counts pages and assets separately.
+   - `check-live` accepts any commit, so it can verify whatever was uploaded.
    - An `UNKNOWN` result means a fetch failed: run it again later.
 
 Exit codes for all three commands: `0` passed, `1` refused or differs, `2` unknown (a fetch or git error).

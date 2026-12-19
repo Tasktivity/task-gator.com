@@ -12,8 +12,12 @@ safe to repeat. It has three commands:
               now: one GET per page.
   bundle      Writes a zip of exactly the files that should be served at
               COMMIT, and prints a sha256 manifest. Makes no network call.
-  check-live  After an upload, compares each live page with COMMIT: one GET
-              per page.
+  check-live  After an upload, compares each live page with COMMIT (one GET per
+              page), and each served asset by sha256 of its bytes (one GET per
+              asset).
+
+bundle and pre-upload accept only a commit contained in origin/main
+(SP1b ruling R2), and refuse before any request is made.
 
 Exit codes: 0 passed, 1 refused or differs, 2 unknown (a fetch or git error).
 
@@ -44,6 +48,7 @@ import zipfile
 from typing import NamedTuple
 
 SITE_BASE_URL = "https://www.task-gator.com/"
+PUBLISH_REF = "origin/main"
 EXIT_OK, EXIT_REFUSED, EXIT_UNKNOWN = 0, 1, 2
 
 # --- what Tiiny changes when it serves a file (WEB1 section 3) ---------------
@@ -215,6 +220,17 @@ def _resolve(git, commit):
     return sha
 
 
+def _require_on_main(git, commit, sha):
+    """Refuse unless ``sha`` is contained in origin/main; return main's tip."""
+    tip = git.resolve(PUBLISH_REF)
+    if not tip:
+        raise Refused("%s is not known in this clone; run `git fetch origin` and retry" % PUBLISH_REF)
+    if not git.contains(PUBLISH_REF, sha):
+        raise Refused("%s (%s) is not contained in %s; only commits on main can be published. "
+                      "Merge it to main, run `git fetch origin`, and retry" % (commit, sha[:12], PUBLISH_REF))
+    return tip
+
+
 def _pages_at(files):
     return {f for f in files if classify(f) == "served" and f.endswith(".html")}
 
@@ -233,10 +249,7 @@ def bundle(git, commit, out_path, out=None):
         if dirty:
             raise Refused("the working tree is dirty; commit or remove these first:\n    "
                           + "\n    ".join(dirty))
-        remotes = git.remote_branches_containing(sha)
-        if not remotes:
-            raise Refused("%s (%s) is not on any remote branch; push it and fetch, then retry"
-                          % (commit, sha[:12]))
+        main_tip = _require_on_main(git, commit, sha)
         out_abs = os.path.realpath(os.path.abspath(out_path))
         top = os.path.realpath(git.toplevel)
         if out_abs == top or out_abs.startswith(top + os.sep):
@@ -266,7 +279,7 @@ def bundle(git, commit, out_path, out=None):
         return EXIT_REFUSED
     excluded = [f for f in files if classify(f) == "excluded"]
     print("bundle: %s = %s" % (commit, sha), file=out)
-    print("on remote branches: %s" % ", ".join(remotes), file=out)
+    print("contained in %s (at %s)" % (PUBLISH_REF, main_tip[:12]), file=out)
     for name, data in items:
         print("%s  %s" % (hashlib.sha256(data).hexdigest(), name), file=out)
     print("files: %d" % len(items), file=out)
@@ -295,7 +308,7 @@ def _write_zip(path, items):
 
 # --- check-live ---------------------------------------------------------------
 def check_live(git, commit, fetch, out=None, base_url=SITE_BASE_URL):
-    """Compare every page at ``commit`` with the live site, one GET per page."""
+    """Compare every page and served asset at ``commit`` with the live site, one GET each."""
     out = out or sys.stdout
     try:
         sha = _resolve(git, commit)
@@ -304,7 +317,8 @@ def check_live(git, commit, fetch, out=None, base_url=SITE_BASE_URL):
         print("REFUSED: %s" % exc, file=out)
         return EXIT_REFUSED
     pages = sorted(_pages_at(files) | set(REQUIRED_PAGES))
-    print("check-live: %s = %s against %s (one GET per page)" % (commit, sha, base_url), file=out)
+    print("check-live: %s = %s against %s (one GET per page and per asset)" % (commit, sha, base_url),
+          file=out)
     counts = {"MATCH": 0, "MATCH-ALLOWED": 0, "DIFF": 0, "NOT-LIVE": 0,
               "MISSING-FROM-COMMIT": 0, "ERROR": 0}
     for page in pages:
@@ -335,15 +349,41 @@ def check_live(git, commit, fetch, out=None, base_url=SITE_BASE_URL):
             print("  DIFF                 %s  (%d lines differ)" % (page, changed), file=out)
             for line in lines:
                 print("      " + line, file=out)
-    failed = counts["DIFF"] + counts["NOT-LIVE"] + counts["MISSING-FROM-COMMIT"]
+    assets = sorted(f for f in files if classify(f) == "served" and not f.endswith(".html"))
+    acounts = {"MATCH": 0, "DIFF": 0, "NOT-LIVE": 0, "ERROR": 0}
+    for asset in assets:
+        want = git.read_file(sha, asset)
+        res = fetch(base_url + urllib.parse.quote(asset))
+        if want is None or res.status is None or (res.status not in (200, 404)):
+            acounts["ERROR"] += 1
+            why = "cannot read it at the commit" if want is None else (res.error or "HTTP %s" % res.status)
+            print("  ERROR                %s  (%s)" % (asset, why), file=out)
+            continue
+        if res.status == 404:
+            acounts["NOT-LIVE"] += 1
+            print("  NOT-LIVE             %s  (HTTP 404)" % asset, file=out)
+            continue
+        want_digest = hashlib.sha256(want).hexdigest()
+        live_digest = hashlib.sha256(res.body).hexdigest()
+        if want_digest == live_digest:
+            acounts["MATCH"] += 1
+            print("  MATCH                %s" % asset, file=out)
+        else:
+            acounts["DIFF"] += 1
+            print("  DIFF                 %s  (commit sha256 %s, %d bytes; live sha256 %s, %d bytes)"
+                  % (asset, want_digest, len(want), live_digest, len(res.body)), file=out)
+    failed = (counts["DIFF"] + counts["NOT-LIVE"] + counts["MISSING-FROM-COMMIT"]
+              + acounts["DIFF"] + acounts["NOT-LIVE"])
     tally = ", ".join("%d %s" % (n, k) for k, n in counts.items() if n)
+    atally = ", ".join("%d %s" % (n, k) for k, n in acounts.items() if n)
+    summary = "%d pages: %s; %d assets%s" % (len(pages), tally, len(assets), (": " + atally) if atally else "")
     if failed:
-        print("result: FAIL (%d pages: %s)" % (len(pages), tally), file=out)
+        print("result: FAIL (%s)" % summary, file=out)
         return EXIT_REFUSED
-    if counts["ERROR"]:
-        print("result: UNKNOWN (%d pages: %s)" % (len(pages), tally), file=out)
+    if counts["ERROR"] or acounts["ERROR"]:
+        print("result: UNKNOWN (%s)" % summary, file=out)
         return EXIT_UNKNOWN
-    print("result: PASS (%d pages: %s)" % (len(pages), tally), file=out)
+    print("result: PASS (%s)" % summary, file=out)
     return EXIT_OK
 
 
@@ -353,6 +393,7 @@ def pre_upload(git, commit, fetch, out=None, base_url=SITE_BASE_URL):
     out = out or sys.stdout
     try:
         sha = _resolve(git, commit)
+        _require_on_main(git, commit, sha)
         files = set(git.tracked_files(sha))
     except Refused as exc:
         print("REFUSED: %s" % exc, file=out)
@@ -476,9 +517,12 @@ class GitRepo:
         """Return `git status --porcelain` output (empty when clean)."""
         return self._run("status", "--porcelain=v1", "--untracked-files=normal").decode()
 
-    def remote_branches_containing(self, sha):
-        """Return remote-tracking branches that contain ``sha``."""
-        return self._lines("branch", "-r", "--contains", sha, "--format=%(refname:short)")
+    def contains(self, ref, sha):
+        """Return True if ``sha`` is ``ref`` or one of its ancestors."""
+        proc = self._proc("merge-base", "--is-ancestor", sha, ref)
+        if proc.returncode in (0, 1):
+            return proc.returncode == 0
+        raise GitError("git merge-base --is-ancestor: %s" % proc.stderr.decode(errors="replace").strip())
 
     def refs_containing(self, sha):
         """Return local and remote-tracking branches that contain ``sha``."""
