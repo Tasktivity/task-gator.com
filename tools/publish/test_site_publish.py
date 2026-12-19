@@ -139,7 +139,10 @@ class FakeGit:
 
     def contains(self, ref, sha):
         tip = self.refs.get(ref)
-        return tip is not None and sha in self._ancestry(tip)
+        if tip is None:
+            # Real `git merge-base --is-ancestor` exits 128 for an unknown ref.
+            raise sp().GitError("fatal: Not a valid object name %s" % ref)
+        return sha in self._ancestry(tip)
 
     def _ancestry(self, sha):
         seen, order, todo = set(), [], [sha]
@@ -401,6 +404,7 @@ class BundleTests(unittest.TestCase):
         del git.refs["origin/main"]
         code, text = self.run_bundle(git, commit="m1" * 20)
         self.assertEqual(code, 1, text)
+        self.assertIn("origin/main is not known in this clone", text)
         self.assertIn("git fetch origin", text)
         self.assertFalse(os.path.exists(self.out_zip))
 
