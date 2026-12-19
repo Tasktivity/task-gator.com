@@ -34,9 +34,10 @@ PUBLIC_SUFFIXES = (
 USER_AGENT = "taskgator-site-publish-checker/2"
 _DIFF_LINE_LIMIT = 40
 _DIFF_LINE_WIDTH = 200
+# A token-shaped run continues through base64 "+", "/" and "=" as well as base64url.
 _REDACTIONS = (
-    (re.compile(r"(?:eyJ|e30)[\w-]*\.[\w-]*\.[\w-]*"), "<redacted-jwt>"),
-    (re.compile(r"(?i)(?:sb_|\bsk[-_]|rk_live_|gh[pousr]_|github_pat_)[\w.-]*"), "<redacted-key>"),
+    (re.compile(r"(?:eyJ|e30)[\w+/=-]*\.[\w+/=-]*\.[\w+/=-]*"), "<redacted-jwt>"),
+    (re.compile(r"(?i)(?:sb_|\bsk[-_]|rk_live_|gh[pousr]_|github_pat_)[\w.+/=-]*"), "<redacted-key>"),
     (re.compile(r"(?i)\bBearer\s+\S+"), "<redacted-authorization>"),
 )
 TIINY_PLAUSIBLE_TAG = (b'<script defer data-domain="www.task-gator.com" '
@@ -45,6 +46,16 @@ INDEX_SEO_RULE_NAME = "tiiny-index-seo-overrides"
 OG_SOURCE = b'<meta property="og:image" content="https://www.task-gator.com/og-card.png">'
 OG_TARGET = b'<meta property="og:image" content="https://www.task-gator.com/__assets__/og-image.png"'
 SVG_LINK = b'<link rel="icon" type="image/svg+xml" href="./assets/taskgator-mascot-512x512.svg">'
+# The host appends this exact attribute, once, to the end of these index head start tags.
+TH_MODIFIED_ATTR = b' data-id="th-modified"'
+TH_MODIFIED_RULE = "th-modified-attribute"
+TH_MODIFIED_TAGS = (
+    ("title", None), ("meta", ("name", "description")),
+    ("meta", ("property", "og:type")), ("meta", ("property", "og:url")),
+    ("meta", ("property", "og:title")), ("meta", ("property", "og:description")),
+    ("meta", ("property", "og:image")), ("meta", ("property", "og:image:width")),
+    ("meta", ("property", "og:image:height")), ("meta", ("property", "og:image:type")),
+)
 
 
 class Refused(Exception):
@@ -106,6 +117,7 @@ class Document(HTMLParser):
         self.links = []
         self.base = None
         self.head = {}
+        self.head_tags = []  # (tag, attrs, start-tag text, offset) for each direct head element
         self.in_head = self.closed = False
         self.offsets = [0] + [m.end() for m in re.finditer("\n", source)]
         self.feed(source)
@@ -124,7 +136,9 @@ class Document(HTMLParser):
             self.in_head = False
         if self.in_head:
             line, column = self.getpos()
-            self.head.setdefault(self.get_starttag_text(), []).append(self.offsets[line - 1] + column)
+            text, offset = self.get_starttag_text(), self.offsets[line - 1] + column
+            self.head.setdefault(text, []).append(offset)
+            self.head_tags.append((tag, attrs, text, offset))
 
     def handle_endtag(self, tag):
         if tag == "head":
@@ -162,24 +176,60 @@ def _compare_edits(page, repo_bytes, live):
     if repo_bytes == live:
         return PageComparison(True, (), repo_bytes, live)
     if page == "index.html":
-        doc = Document(repo_bytes.decode("latin-1"))
-        edits = []
-        for name, source, replacements in (
-            ("og-image", OG_SOURCE, (OG_TARGET + b">", OG_TARGET + b' data-id="th-modified">')),
-            ("svg-favicon-link", SVG_LINK, (b"",)),
-        ):
-            pos = doc.position(source)
-            if pos is not None:
-                edits.append((pos, name, source, replacements))
-        # Work backwards, so each splice keeps all earlier Git offsets valid.
-        variants = [(repo_bytes, ())]
-        for pos, name, source, replacements in sorted(edits, reverse=True):
-            variants += [(data[:pos] + value + data[pos + len(source):], (name,) + rules)
-                         for data, rules in variants for value in replacements]
-        for data, rules in variants:
-            if data == live:
-                return PageComparison(True, rules, data, live)
+        rules = _match_sites(repo_bytes, live, _index_sites(repo_bytes))
+        if rules is not None:
+            return PageComparison(True, tuple(dict.fromkeys(rules)), repo_bytes, live)
     return PageComparison(False, (), repo_bytes, live)
+
+
+def _index_sites(repo_bytes):
+    """Allowed host edits on index.html, each at one Git head element: (offset, Git bytes, choices).
+
+    A choice is (served bytes, rule names). The Git bytes themselves are always a choice.
+    """
+    doc = Document(repo_bytes.decode("latin-1"))
+    sites = {}
+
+    def allow(pos, source, value, rules):
+        if pos is None or not repo_bytes.startswith(source, pos):
+            return
+        known, choices = sites.setdefault(pos, (source, [(source, ())]))
+        if known == source:
+            choices.append((value, rules))
+
+    for name, attr in TH_MODIFIED_TAGS:
+        found = [(text, pos) for tag, attrs, text, pos in doc.head_tags
+                 if tag == name and (attr is None or attr in attrs)]
+        if len(found) == 1:
+            source = found[0][0].encode("latin-1")
+            if source.endswith(b">") and not source.endswith(b"/>"):
+                allow(found[0][1], source, source[:-1] + TH_MODIFIED_ATTR + b">", (TH_MODIFIED_RULE,))
+    og = doc.position(OG_SOURCE)
+    for value in (OG_TARGET + b">", OG_TARGET + TH_MODIFIED_ATTR + b">"):
+        allow(og, OG_SOURCE, value, ("og-image",))
+    allow(doc.position(SVG_LINK), SVG_LINK, b"", ("svg-favicon-link",))
+    return [(pos,) + sites[pos] for pos in sorted(sites)]
+
+
+def _match_sites(repo, live, sites, i=0, r=0, k=0):
+    """Return the rules used if ``live`` is ``repo`` with one choice at each site, else None.
+
+    ``r`` and ``k`` are offsets in ``repo`` and ``live``. Bytes between sites must be equal,
+    so nothing outside the sites is normalised.
+    """
+    if i == len(sites):
+        return () if repo[r:] == live[k:] else None
+    pos, source, choices = sites[i]
+    fixed = repo[r:pos]
+    if live[k:k + len(fixed)] != fixed:
+        return None
+    k += len(fixed)
+    for value, rules in choices:
+        if live.startswith(value, k):
+            rest = _match_sites(repo, live, sites, i + 1, pos + len(source), k + len(value))
+            if rest is not None:
+                return rules + rest
+    return None
 
 
 def _clip(line):
@@ -318,12 +368,41 @@ def _candidate(git, sha):
     return items
 
 
+def _read_host_list(path):
+    """Return the host's served paths, copied by hand, one per line. Absent or unusable is UNKNOWN."""
+    if path is None:
+        raise Unknown("no --host-list: copy the host's complete file list by hand, one served path "
+                      "per line, and pass --host-list FILE")
+    try:
+        with open(path, "rb") as fh:
+            text = fh.read().decode("utf-8-sig")
+    except (OSError, UnicodeError) as exc:
+        raise Unknown("cannot read host list %s (%s)" % (path, exc)) from exc
+    paths = set()
+    for number, line in enumerate(text.splitlines(), 1):
+        entry = line.strip()
+        if not entry:
+            continue
+        if entry.startswith("/"):
+            entry = entry[1:]
+        if (not entry or entry.endswith("/") or re.search(r"[\x00-\x1f\x7f\\]", entry)
+                or any(part in ("", ".", "..") for part in entry.split("/"))):
+            raise Unknown("host list line %d is not a served file path: %r" % (number, line))
+        if entry in paths:
+            raise Unknown("host list line %d repeats %s" % (number, entry))
+        paths.add(entry)
+    if not paths:
+        raise Unknown("host list %s names no files" % path)
+    return paths
+
+
 def _baseline(git, sha, fetch, base_url, first_publish, out):
     res = fetch(base_url + STAMP)
     if res.status == 404:
-        _emit(out, "UNKNOWN baseline: compare the host file list with the manifest by hand")
         if not first_publish:
+            _emit(out, "UNKNOWN baseline: no live stamp (HTTP 404)")
             raise Unknown("missing live stamp, first upload requires --first-publish")
+        _emit(out, "first publish: no live stamp (HTTP 404); the host list is the record of live files")
         return None, set()
     if res.status != 200:
         raise Unknown("cannot read live stamp: %s" % (res.error or res.status))
@@ -344,8 +423,14 @@ def _baseline(git, sha, fetch, base_url, first_publish, out):
     return live, paths
 
 
-def _retirements(previous, candidate, retire, out):
-    removed = previous.difference(candidate)
+def _retirements(previous, host, candidate, retire, out):
+    """Each live path the candidate drops, from the stamped manifest or the host list, needs --retire."""
+    removed = previous.union(host).difference(candidate)
+    for name in sorted(removed.difference(retire)):
+        if name in previous:
+            _emit(out, "  %-20s %s (in the live manifest, not in the candidate)" % ("DROPPED", name))
+        else:
+            _emit(out, "  %-20s %s (on the host, in neither manifest)" % ("HOST-ONLY", name))
     if removed != set(retire) or len(retire) != len(removed):
         raise Refused("supply --retire once per dropped path and no others: %s"
                       % (", ".join(sorted(removed)) or "(none)"))
@@ -409,32 +494,61 @@ def _verify(git, items, fetch, base_url, out, *, preflight=False, live=None, pre
     return summary
 
 
-def _preflight(git, commit, fetch, out, base_url, first_publish, retire):
+def _preflight(git, commit, fetch, out, base_url, first_publish, retire, host_list):
     sha = _resolve(git, commit)
     tip = _require_on_main(git, commit, sha)
     items = _candidate(git, sha)
     _emit(out, "candidate %s = %s contained in %s (at %s)" % (commit, sha, PUBLISH_REF, tip))
+    host = _read_host_list(host_list)  # Before any request.
+    _emit(out, "host list: %d paths" % len(host))
     live, previous = _baseline(git, sha, fetch, base_url, first_publish, out)
-    _retirements(previous, items, retire, out)
+    _retirements(previous, host, items, retire, out)
     summary = _verify(git, items, fetch, base_url, out, preflight=True, live=live, previous=previous)
     return items, summary
 
 
-def pre_upload(git, commit, fetch, out=None, base_url=SITE_BASE_URL, *, first_publish=False, retire=()):
+def pre_upload(git, commit, fetch, out=None, base_url=SITE_BASE_URL, *, first_publish=False, retire=(),
+               host_list=None):
     try:
-        _, summary = _preflight(git, commit, fetch, out, base_url, first_publish, retire)
+        _, summary = _preflight(git, commit, fetch, out, base_url, first_publish, retire, host_list)
         _emit(out, "result: OK (%s)" % summary)
         return EXIT_OK
     except (Refused, Unknown, OSError, http.client.HTTPException) as exc:
         return _failure(out, exc)
 
 
-def check_live(git, commit, fetch, out=None, base_url=SITE_BASE_URL):
+def _host_mismatch(host, items, out):
+    """After an upload the host must hold exactly the manifest's paths. Return '' or a summary."""
+    extra = sorted(host.difference(items))
+    missing = sorted(set(items).difference(host))
+    for name in extra:
+        _emit(out, "  %-20s %s (on the host, not in the manifest)" % ("HOST-EXTRA", name))
+    for name in missing:
+        _emit(out, "  %-20s %s (in the manifest, not on the host)" % ("HOST-MISSING", name))
+    if not extra and not missing:
+        return ""
+    return "host list: %d HOST-EXTRA, %d HOST-MISSING" % (len(extra), len(missing))
+
+
+def check_live(git, commit, fetch, out=None, base_url=SITE_BASE_URL, *, host_list=None):
     try:
         sha = _resolve(git, commit)
         items = _candidate(git, sha)
+        host = None if host_list is None else _read_host_list(host_list)
         _emit(out, "check-live: %s = %s against %s" % (commit, sha, base_url))
-        summary = _verify(git, items, fetch, base_url, out)
+        mismatch = "" if host is None else _host_mismatch(host, items, out)
+        try:
+            summary = _verify(git, items, fetch, base_url, out)
+        except (Refused, Unknown) as exc:
+            if mismatch:  # A proven mismatch outranks a fetch error.
+                raise Refused("%s; %s" % (exc, mismatch)) from exc
+            raise
+        if mismatch:
+            raise Refused("%s; %s" % (summary, mismatch))
+        if host is None:
+            _emit(out, "host list: not given; files on the host outside the manifest were not compared")
+        else:
+            summary += "; host list equals the manifest"
         _emit(out, "result: PASS (%s)" % summary)
         return EXIT_OK
     except Refused as exc:
@@ -444,7 +558,7 @@ def check_live(git, commit, fetch, out=None, base_url=SITE_BASE_URL):
         return _failure(out, exc)
 
 
-def bundle(git, commit, out_path, out=None, *, first_publish=False, retire=(), fetch=None):
+def bundle(git, commit, out_path, out=None, *, first_publish=False, retire=(), fetch=None, host_list=None):
     """Repeat the live gate immediately before creating a new archive."""
     try:
         dirty = git.status_porcelain().strip()
@@ -459,7 +573,7 @@ def bundle(git, commit, out_path, out=None, *, first_publish=False, retire=(), f
         if os.path.lexists(path):
             raise Refused("%s already exists" % path)
         items, summary = _preflight(git, commit, fetch or http_get, out, SITE_BASE_URL,
-                                    first_publish, retire)
+                                    first_publish, retire, host_list)
         _write_zip(path, items.items())
         with open(path, "rb") as fh:
             digest = hashlib.sha256(fh.read()).hexdigest()
@@ -600,16 +714,23 @@ def main(argv=None):
             cmd.add_argument("--first-publish", action="store_true", help="acknowledge a missing live stamp")
             cmd.add_argument("--retire", action="append", default=[], metavar="PATH",
                              help="acknowledge one dropped live path, repeat for each")
+            cmd.add_argument("--host-list", metavar="FILE",
+                             help="required: the host's file list, one served path per line")
+        else:
+            cmd.add_argument("--host-list", metavar="FILE",
+                             help="after an upload: the host's file list, which must equal the manifest")
     args = parser.parse_args(argv)
     try:
         git = GitRepo(args.repo)
     except (GitError, OSError) as exc:
         return _failure(sys.stderr, exc)
     if args.command == "bundle":
-        return bundle(git, args.commit, args.out, first_publish=args.first_publish, retire=args.retire)
+        return bundle(git, args.commit, args.out, first_publish=args.first_publish, retire=args.retire,
+                      host_list=args.host_list)
     if args.command == "check-live":
-        return check_live(git, args.commit, http_get)
-    return pre_upload(git, args.commit, http_get, first_publish=args.first_publish, retire=args.retire)
+        return check_live(git, args.commit, http_get, host_list=args.host_list)
+    return pre_upload(git, args.commit, http_get, first_publish=args.first_publish, retire=args.retire,
+                      host_list=args.host_list)
 
 
 if __name__ == "__main__":
