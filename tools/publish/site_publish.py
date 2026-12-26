@@ -42,6 +42,12 @@ _REDACTIONS = (
 )
 TIINY_PLAUSIBLE_TAG = (b'<script defer data-domain="www.task-gator.com" '
                        b'src="https://analytics.tiiny.net/js/plausible.js"></script>')
+# The host's newer form of the same tag, served since 2026-12-26: its own address first, the old one as fallback.
+TIINY_PLAUSIBLE_TAG_2 = (
+    b'<script defer data-domain="www.task-gator.com" data-api="/_th/api/event" src="/_th/js/plausible.js" '
+    b'onerror="this.onerror=null;var s=document.createElement(\'script\');Array.prototype.forEach.call('
+    b"this.attributes,function(a){if(['src','onerror','data-api'].indexOf(a.name)===-1)s.setAttribute(a.name,a.value)});"
+    b"s.src='https://analytics.tiiny.net/js/plausible.js';this.parentNode.insertBefore(s,this.nextSibling)\"></script>")
 INDEX_SEO_RULE_NAME = "tiiny-index-seo-overrides"
 OG_SOURCE = b'<meta property="og:image" content="https://www.task-gator.com/og-card.png">'
 OG_TARGET = b'<meta property="og:image" content="https://www.task-gator.com/__assets__/og-image.png"'
@@ -169,6 +175,10 @@ def compare_page(page, repo_bytes, live_bytes):
 
 
 def _compare_edits(page, repo_bytes, live):
+    if live.count(TIINY_PLAUSIBLE_TAG_2) == 1:
+        pos = Document(live.decode("latin-1")).position(TIINY_PLAUSIBLE_TAG_2[:-len(b"</script>")])
+        if pos is not None and live.startswith(TIINY_PLAUSIBLE_TAG_2, pos):
+            live = live[:pos] + TIINY_PLAUSIBLE_TAG + live[pos + len(TIINY_PLAUSIBLE_TAG_2):]
     if TIINY_PLAUSIBLE_TAG not in repo_bytes and live.count(TIINY_PLAUSIBLE_TAG) == 1:
         pos = Document(live.decode("latin-1")).position(TIINY_PLAUSIBLE_TAG[:-len(b"</script>")])
         if pos is not None and live.startswith(TIINY_PLAUSIBLE_TAG, pos):
