@@ -35,6 +35,11 @@ def sp():
 BASE = "https://www.task-gator.com/"
 PLAUSIBLE = (b'<script defer data-domain="www.task-gator.com" '
              b'src="https://analytics.tiiny.net/js/plausible.js"></script>')
+# The form that the host writes since 2026-12-26, byte for byte as it was served.
+PLAUSIBLE_2 = (b'<script defer data-domain="www.task-gator.com" data-api="/_th/api/event" src="/_th/js/plausible.js" '
+               b'onerror="this.onerror=null;var s=document.createElement(\'script\');Array.prototype.forEach.call('
+               b"this.attributes,function(a){if(['src','onerror','data-api'].indexOf(a.name)===-1)s.setAttribute(a.name,a.value)});"
+               b"s.src='https://analytics.tiiny.net/js/plausible.js';this.parentNode.insertBefore(s,this.nextSibling)\"></script>")
 TH = b' data-id="th-modified"'
 TIINY_OG = b"https://www.task-gator.com/__assets__/og-image.png"
 
@@ -271,6 +276,26 @@ class ExactByteTests(unittest.TestCase):
         r = sp().compare_page("privacy-policy.html", committed, served)
         self.assertTrue(r.equal)
         self.assertEqual(r.rules, ())
+
+    def test_the_hosts_newer_tag_reads_as_the_known_one(self):
+        committed = page_html("privacy-policy.html")
+        served = committed.replace(b"</head>", PLAUSIBLE_2 + b"</head>", 1)
+        self.assertTrue(sp().compare_page("privacy-policy.html", committed, served).equal)
+        index = tiiny_serve("index.html", INDEX_HTML).replace(PLAUSIBLE, PLAUSIBLE_2)
+        self.assertTrue(sp().compare_page("index.html", INDEX_HTML, index).equal)
+        with_tag = page_html("pricing.html", with_tag=True)
+        self.assertTrue(sp().compare_page("pricing.html", with_tag, with_tag.replace(PLAUSIBLE, PLAUSIBLE_2)).equal)
+
+    def test_only_the_exact_newer_tag_once_and_in_the_head(self):
+        committed = page_html("privacy-policy.html")
+        for served in (
+            committed.replace(b"</head>", PLAUSIBLE_2.replace(b"/_th/js/plausible.js", b"/_th/js/other.js") + b"</head>", 1),
+            committed.replace(b"</head>", PLAUSIBLE_2 + PLAUSIBLE_2 + b"</head>", 1),
+            committed.replace(b"</head>", PLAUSIBLE + PLAUSIBLE_2 + b"</head>", 1),
+            committed.replace(b"</body>", PLAUSIBLE_2 + b"</body>", 1),
+            committed.replace(b"content</p>", b"other</p>").replace(b"</head>", PLAUSIBLE_2 + b"</head>", 1),
+        ):
+            self.assertFalse(sp().compare_page("privacy-policy.html", committed, served).equal)
 
 
 class IndexAllowanceTests(unittest.TestCase):
