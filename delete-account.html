@@ -129,8 +129,7 @@ footer a,.site-footer a{color:var(--tg-secondary);text-decoration:underline;text
                             <label for="email">Account Email Address *</label>
                             <input type="email" id="email" name="email" 
                                    placeholder="Enter the email address associated with your TaskGator account" 
-                                   required 
-                                   pattern="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$">
+                                   required>
                         </div>
 
                         <div class="form-group">
@@ -187,9 +186,9 @@ footer a,.site-footer a{color:var(--tg-secondary);text-decoration:underline;text
         // Form validation and user experience enhancements
         document.getElementById('deletionForm').addEventListener('submit', function(e) {
             const email = document.getElementById('email').value;
-            const confirm = document.getElementById('confirm').checked;
+            const isConfirmed = document.getElementById('confirm').checked;
             
-            if (!email || !confirm) {
+            if (!email || !isConfirmed) {
                 e.preventDefault();
                 alert('Please fill in your email address and confirm that you understand this action is permanent.');
                 return;
